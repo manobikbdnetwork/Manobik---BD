@@ -1,5 +1,6 @@
 
 import { auth, db } from "./firebase.js";
+import { APP_CONFIG } from "./config.js";
 
 import {
   createUserWithEmailAndPassword,
