@@ -1,25 +1,33 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#075b4b">
+  <meta name="description" content="মানবিক BD - মানবতায় ঐক্য, সেবায় অঙ্গীকার">
   <title>মানবিক BD | মানবতায় ঐক্য, সেবায় অঙ্গীকার</title>
+
   <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
+      font-family: "Hind Siliguri", Arial, sans-serif;
       background: #f3f8f5;
       color: #18352c;
     }
+
     header {
-      background: #075b4b;
+      background: linear-gradient(135deg,#064e3b,#087f5b);
       color: white;
-      padding: 25px 16px;
+      padding: 28px 16px;
       text-align: center;
     }
+
     .logo {
       width: 95px;
       height: 95px;
@@ -27,13 +35,16 @@
       border-radius: 50%;
       background: white;
     }
+
     h1 { margin: 12px 0 5px; }
     header p { margin: 5px 0; }
+
     main {
-      max-width: 850px;
-      margin: 25px auto;
+      max-width: 1000px;
+      margin: 20px auto;
       padding: 15px;
     }
+
     .welcome, .service {
       background: white;
       padding: 20px;
@@ -41,13 +52,16 @@
       margin-bottom: 15px;
       box-shadow: 0 3px 12px #0000000c;
     }
+
     .services {
       display: grid;
       grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
       gap: 14px;
     }
+
     .service h2 { color: #075b4b; font-size: 19px; }
-    .service p { color: #52645c; line-height: 1.6; }
+    .service p { color: #52645c; line-height: 1.7; }
+
     .coming {
       display: inline-block;
       background: #fff2d5;
@@ -56,46 +70,92 @@
       border-radius: 20px;
       font-size: 12px;
     }
+
+    #appNavigation {
+      margin: 18px 0;
+    }
+
+    .main-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .nav-button {
+      background: #087f5b;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .nav-button:hover {
+      background: #064e3b;
+    }
+
     footer {
       text-align: center;
       padding: 22px;
-      background: #075b4b;
+      background: #064e3b;
       color: white;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #e6b94f;
+      outline-offset: 3px;
     }
   </style>
 </head>
+
 <body>
+
   <header>
     <img class="logo" src="logo.png" alt="মানবিক BD লোগো"
          onerror="this.style.display='none'">
+
     <h1>মানবিক BD</h1>
     <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
   </header>
 
   <main>
+
+    <div id="appNavigation"></div>
+
     <section class="welcome">
       <h2>স্বাগতম মানবিক BD-তে</h2>
-      <p>মানুষের পাশে দাঁড়ানো, রক্তদাতা খুঁজে পাওয়া এবং মানবিক সংগঠনগুলোকে এক প্ল্যাটফর্মে যুক্ত করাই আমাদের লক্ষ্য।</p>
+      <p>
+        মানুষের পাশে দাঁড়ানো, রক্তদাতা খুঁজে পাওয়া এবং
+        মানবিক সংগঠনগুলোকে এক প্ল্যাটফর্মে যুক্ত করাই আমাদের লক্ষ্য।
+      </p>
       <span class="coming">প্ল্যাটফর্ম তৈরির কাজ চলছে</span>
     </section>
 
     <div class="services">
+
       <section class="service">
         <h2>🩸 রক্তদাতা খুঁজুন</h2>
         <p>জরুরি প্রয়োজনে রক্তদাতা খোঁজার সুবিধা।</p>
       </section>
+
       <section class="service">
         <h2>🤝 মানবিক সহায়তা</h2>
         <p>অসহায় ও বিপদগ্রস্ত মানুষের সহায়তার আবেদন।</p>
       </section>
+
       <section class="service">
         <h2>🏢 সংগঠন তৈরি করুন</h2>
         <p>নিজস্ব সংগঠন পরিচালনা ও সদস্য ব্যবস্থাপনা।</p>
       </section>
+
       <section class="service">
         <h2>👥 সদস্য হোন</h2>
         <p>মানবিক কাজে যুক্ত হতে সদস্য হিসেবে নিবন্ধন।</p>
       </section>
+
     </div>
   </main>
 
@@ -103,6 +163,8 @@
     মানবিক BD © 2026<br>
     মানবতায় ঐক্য, সেবায় অঙ্গীকার
   </footer>
+
   <script type="module" src="main.js"></script>
+
 </body>
 </html>
