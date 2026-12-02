@@ -1,1 +1,56 @@
+* {
+  box-sizing: border-box;
+}
 
+body {
+  margin: 0;
+  font-family: "Hind Siliguri", Arial, sans-serif;
+  background: #f3f8f5;
+  color: #18352c;
+}
+
+header {
+  background: linear-gradient(135deg, #064e3b, #087f5b);
+  color: white;
+  text-align: center;
+  padding: 35px 16px;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.service {
+  background: white;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 5px 18px #00000010;
+}
+
+.service h2 {
+  color: #087f5b;
+}
+
+button {
+  background: #087f5b;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+footer {
+  background: #064e3b;
+  color: white;
+  text-align: center;
+  padding: 22px;
+}
