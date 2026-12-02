@@ -14,6 +14,7 @@ import {
 import {
   doc,
   setDoc,
+  getDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
@@ -66,6 +67,7 @@ section.innerHTML = `
   <div id="userArea" hidden>
     <h3 id="userName"></h3>
     <p id="userEmail"></p>
+    <p id="userRole"></p>
     <p id="accountStatus"></p>
     <button id="logoutBtn">লগআউট</button>
   </div>
@@ -114,7 +116,12 @@ $("registerBtn").addEventListener("click", async () => {
       "অ্যাকাউন্ট তৈরি হয়েছে। অনুমোদনের জন্য অপেক্ষা করুন।";
 
   } catch (error) {
-    message.textContent = "সমস্যা হয়েছে: " + error.message;
+    message.textContent =
+      "সমস্যা হয়েছে: " + error.message;
+
+    if (auth.currentUser) {
+      await signOut(auth);
+    }
   } finally {
     $("registerBtn").disabled = false;
   }
@@ -131,14 +138,16 @@ $("loginBtn").addEventListener("click", async () => {
   }
 
   try {
+    $("loginBtn").disabled = true;
     message.textContent = "লগইন হচ্ছে...";
 
     await signInWithEmailAndPassword(auth, email, password);
 
-    message.textContent = "লগইন সফল হয়েছে।";
-
   } catch (error) {
-    message.textContent = "লগইন হয়নি: " + error.message;
+    message.textContent =
+      "লগইন হয়নি: " + error.message;
+  } finally {
+    $("loginBtn").disabled = false;
   }
 });
 
@@ -146,12 +155,14 @@ $("loginBtn").addEventListener("click", async () => {
 $("logoutBtn").addEventListener("click", async () => {
   try {
     await signOut(auth);
+    message.textContent = "লগআউট সফল হয়েছে।";
   } catch (error) {
-    alert("লগআউট করা যায়নি: " + error.message);
+    message.textContent =
+      "লগআউট করা যায়নি: " + error.message;
   }
 });
 
-// Authentication state
+// Authentication state and role verification
 onAuthStateChanged(auth, async user => {
   $("authArea").hidden = !!user;
   $("userArea").hidden = !user;
@@ -162,7 +173,61 @@ onAuthStateChanged(auth, async user => {
     "স্বাগতম, " + (user.displayName || "সদস্য");
 
   $("userEmail").textContent = user.email || "";
-  $("accountStatus").textContent =
-    "অ্যাকাউন্টের অবস্থা: অনুমোদনের অপেক্ষায়";
+  $("userRole").textContent = "পরিচয় যাচাই হচ্ছে...";
+  $("accountStatus").textContent = "অ্যাকাউন্ট যাচাই হচ্ছে...";
+
+  try {
+    const userRef = doc(db, "users", user.uid);
+    const userSnapshot = await getDoc(userRef);
+
+    if (!userSnapshot.exists()) {
+      await signOut(auth);
+      message.textContent =
+        "আপনার প্রোফাইল পাওয়া যায়নি। প্রশাসকের সঙ্গে যোগাযোগ করুন।";
+      return;
+    }
+
+    const profile = userSnapshot.data();
+
+    if (profile.status !== "active" &&
+        profile.status !== "pending") {
+      await signOut(auth);
+      message.textContent = "আপনার অ্যাকাউন্ট নিষ্ক্রিয়।";
+      return;
+    }
+
+    if (profile.role === "superAdmin" &&
+        profile.status === "active") {
+      $("userRole").textContent = "পরিচয়: Super Admin";
+      $("accountStatus").textContent =
+        "অ্যাকাউন্টের অবস্থা: সক্রিয়";
+      return;
+    }
+
+    if (profile.role === "member" &&
+        profile.status === "pending") {
+      $("userRole").textContent = "পরিচয়: সাধারণ সদস্য";
+      $("accountStatus").textContent =
+        "অ্যাকাউন্টের অবস্থা: অনুমোদনের অপেক্ষায়";
+      return;
+    }
+
+    if (profile.role === "member" &&
+        profile.status === "active") {
+      $("userRole").textContent = "পরিচয়: সাধারণ সদস্য";
+      $("accountStatus").textContent =
+        "অ্যাকাউন্টের অবস্থা: সক্রিয়";
+      return;
+    }
+
+    await signOut(auth);
+    message.textContent =
+      "অ্যাকাউন্টের অনুমতি সঠিক নয়। প্রশাসকের সঙ্গে যোগাযোগ করুন।";
+
+  } catch (error) {
+    $("accountStatus").textContent =
+      "তথ্য যাচাই করা যায়নি।";
+    console.error("Profile verification error:", error);
+  }
 });
-    
+                   
