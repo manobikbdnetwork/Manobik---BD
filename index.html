@@ -1,416 +1,278 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
-
-:root {
-  --green: #075b4b;
-  --green-dark: #064638;
-  --gold: #d6a943;
-  --background: #f3f7f5;
-  --text: #24332e;
-  --muted: #718079;
-  --border: #dce8e2;
-  --white: #ffffff;
-  --shadow: 0 5px 20px rgba(0, 60, 40, 0.08);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-body {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--background);
-  color: var(--text);
-  font-family: 'Hind Siliguri', sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-.site-header {
-  background: linear-gradient(135deg, var(--green-dark), var(--green));
-  color: white;
-  padding: 18px 20px;
-  box-shadow: var(--shadow);
-  flex-shrink: 0;
-}
-
-.brand {
-  max-width: 1100px;
-  margin: auto;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.brand-logo {
-  width: 52px;
-  height: 52px;
-  border: 2px solid var(--gold);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  color: var(--gold);
-  font-size: 15px;
-  flex-shrink: 0;
-  object-fit: contain;
-}
-
-.brand h1 {
-  margin: 0;
-  font-size: 25px;
-  line-height: 1.3;
-}
-
-.brand p {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: #e4eee9;
-}
-
-.container {
-  width: min(100% - 28px, 1100px);
-  margin: 22px auto;
-}
-
-main.container {
-  flex: 1 0 auto;
-}
-
-.auth-section {
-  max-width: 480px;
-  margin: 28px auto;
-  padding: 30px 24px;
-  background: var(--white);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border);
-  text-align: center;
-}
-
-.welcome {
-  margin-bottom: 28px;
-}
-
-.welcome h2 {
-  color: var(--green);
-  font-size: 27px;
-  margin: 0 0 8px;
-}
-
-.welcome p {
-  color: var(--muted);
-  margin: 0;
-}
-
-.auth-choice {
-  display: grid;
-  gap: 13px;
-}
-
-.primary-btn,
-.secondary-btn,
-.logout-btn {
-  border: 0;
-  border-radius: 11px;
-  padding: 12px 18px;
-  font-weight: 600;
-  transition: 0.2s ease;
-}
-
-.primary-btn {
-  background: var(--green);
-  color: white;
-}
-
-.primary-btn:hover {
-  background: var(--green-dark);
-  transform: translateY(-1px);
-}
-
-.secondary-btn {
-  background: #fff8e9;
-  color: #876017;
-  border: 1px solid #ead7a9;
-}
-
-.secondary-btn:hover {
-  background: #f8edcf;
-}
-
-.form-panel,
-.content-panel {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  padding: 23px;
-  box-shadow: var(--shadow);
-  margin-top: 20px;
-}
-
-.form-panel h2,
-.content-panel h2 {
-  color: var(--green);
-  margin: 0 0 20px;
-  font-size: 23px;
-}
-
-form {
-  display: grid;
-  gap: 10px;
-}
-
-label {
-  font-weight: 600;
-  color: #354b41;
-  margin-top: 5px;
-}
-
-input,
-select,
-textarea {
-  width: 100%;
-  min-width: 0;
-  padding: 12px 13px;
-  border: 1px solid #cfddd5;
-  border-radius: 9px;
-  background: #fbfdfb;
-  color: var(--text);
-  outline: none;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(7, 91, 75, 0.09);
-}
-
-textarea {
-  min-height: 95px;
-  resize: vertical;
-}
-
-.form-panel .primary-btn,
-.content-panel form .primary-btn {
-  margin-top: 12px;
-}
-
-.text-btn {
-  display: inline-block;
-  margin-top: 15px;
-  background: transparent;
-  border: 0;
-  color: var(--green);
-  font-weight: 600;
-  padding: 8px 12px;
-}
-
-.text-btn:hover {
-  text-decoration: underline;
-}
-
-.message {
-  color: #b13b31;
-  font-weight: 500;
-  margin: 15px 0 0;
-}
-
-.dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  background: white;
-  border: 1px solid var(--border);
-  border-left: 5px solid var(--gold);
-  padding: 18px;
-  border-radius: 15px;
-  box-shadow: var(--shadow);
-}
-
-.dashboard-header h2 {
-  margin: 0;
-  color: var(--green);
-}
-
-.dashboard-header p {
-  margin: 3px 0 0;
-  color: var(--muted);
-}
-
-.logout-btn {
-  background: #fff0ed;
-  color: #a6382c;
-  white-space: nowrap;
-}
-
-.logout-btn:hover {
-  background: #ffe0da;
-}
-
-.service-section {
-  margin-top: 30px;
-}
-
-.service-section > h2 {
-  color: var(--green);
-  font-size: 23px;
-  margin-bottom: 15px;
-}
-
-.service-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
-}
-
-.service-card {
-  min-height: 150px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 19px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-  color: var(--text);
-  box-shadow: var(--shadow);
-  transition: 0.2s ease;
-}
-
-.service-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--gold);
-  box-shadow: 0 8px 22px rgba(0, 60, 40, 0.12);
-}
-
-.service-card span {
-  font-size: 31px;
-  line-height: 1.3;
-}
-
-.service-card strong {
-  color: var(--green);
-  font-size: 16px;
-}
-
-.service-card small {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.content-panel {
-  margin-top: 25px;
-}
-
-.content-panel h3 {
-  color: var(--green);
-  margin-top: 20px;
-}
-
-.content-panel hr {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 25px 0;
-}
-
-.site-footer {
-  margin-top: auto;
-  padding: 22px 15px;
-  background: var(--green-dark);
-  color: white;
-  text-align: center;
-  width: 100%;
-  flex-shrink: 0;
-}
-
-.site-footer p {
-  margin: 3px 0;
-}
-
-.site-footer small {
-  display: block;
-  color: #c6d9d0;
-  margin-top: 8px;
-}
-
-@media (max-width: 800px) {
-  .service-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 480px) {
-  .container {
-    width: calc(100% - 20px);
-    margin: 14px auto;
-  }
-
-  .auth-section {
-    margin: 18px auto;
-    padding: 25px 17px;
-  }
-
-  .welcome h2 {
-    font-size: 23px;
-  }
-
-  .brand h1 {
-    font-size: 22px;
-  }
-
-  .dashboard-header {
-    padding: 14px;
-  }
-
-  .dashboard-header h2 {
-    font-size: 19px;
-  }
-
-  .service-grid {
-    gap: 10px;
-  }
-
-  .service-card {
-    min-height: 135px;
-    padding: 13px 8px;
-  }
-
-  .service-card strong {
-    font-size: 14px;
-  }
-
-  .form-panel,
-  .content-panel {
-    padding: 17px;
-  }
-}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#042719">
+  <meta name="description" content="মানবিক BD — মানবতায় ঐক্য, সেবায় অঙ্গীকার">
+
+  <title>মানবিক BD</title>
+
+  <link rel="stylesheet" href="./style.css?v=4">
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="shortcut icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="brand">
+      <img src="/logo.png" alt="মানবিক BD লোগো" class="brand-logo">
+      <div>
+        <h1>মানবিক BD</h1>
+        <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section id="authSection" class="auth-section">
+      <div class="welcome">
+        <h2>স্বাগতম মানবিক BD-তে</h2>
+        <p>মানুষের পাশে দাঁড়াই, মানবতার বন্ধনে এক হই।</p>
+      </div>
+
+      <div id="authChoice" class="auth-choice">
+        <button type="button" id="showLoginBtn" class="primary-btn">লগইন</button>
+        <button type="button" id="showRegisterBtn" class="secondary-btn">রেজিস্ট্রেশন</button>
+      </div>
+
+      <form id="loginForm" class="form-panel" hidden>
+        <h2>লগইন করুন</h2>
+        <label for="loginEmail">ইমেইল</label>
+        <input type="email" id="loginEmail" placeholder="আপনার ইমেইল" required>
+
+        <label for="loginPassword">পাসওয়ার্ড</label>
+        <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড" required>
+
+        <button type="submit" class="primary-btn">লগইন</button>
+        <button type="button" id="backFromLogin" class="text-btn">ফিরে যান</button>
+      </form>
+
+      <form id="registerForm" class="form-panel" hidden>
+        <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+        <label for="registerName">আপনার পূর্ণ নাম</label>
+        <input type="text" id="registerName" placeholder="পূর্ণ নাম লিখুন" required>
+
+        <label for="registerEmail">ইমেইল</label>
+        <input type="email" id="registerEmail" placeholder="আপনার ইমেইল" required>
+
+        <label for="registerPassword">পাসওয়ার্ড</label>
+        <input type="password" id="registerPassword" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" minlength="6" required>
+
+        <button type="submit" class="primary-btn">রেজিস্ট্রেশন সম্পন্ন করুন</button>
+        <button type="button" id="backFromRegister" class="text-btn">ফিরে যান</button>
+      </form>
+
+      <p id="authMessage" class="message" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboardSection" hidden>
+
+      <div class="dashboard-header">
+        <div>
+          <h2>আপনার ড্যাশবোর্ড</h2>
+          <p id="welcomeUser">স্বাগতম</p>
+        </div>
+        <button type="button" id="logoutBtn" class="logout-btn">লগআউট</button>
+      </div>
+
+      <section class="service-section">
+        <h2>আমাদের সেবাসমূহ</h2>
+
+        <div class="service-grid">
+          <button type="button" class="service-card" data-page="bloodSearch">
+            <span>🩸</span>
+            <strong>রক্তদাতা খুঁজুন</strong>
+            <small>প্রয়োজনীয় রক্তদাতা খুঁজে নিন</small>
+          </button>
+
+          <button type="button" class="service-card" data-page="bloodRegister">
+            <span>❤️</span>
+            <strong>রক্তদানে রেজিস্টার করুন</strong>
+            <small>রক্তদাতা হিসেবে নিবন্ধন করুন</small>
+          </button>
+
+          <button type="button" class="service-card" data-page="help">
+            <span>🤝</span>
+            <strong>মানবিক সহায়তা</strong>
+            <small>সহায়তার আবেদন করুন</small>
+          </button>
+
+          <button type="button" class="service-card" data-page="organizations">
+            <span>🏢</span>
+            <strong>সংগঠন</strong>
+            <small>সংগঠন তৈরি বা খুঁজুন</small>
+          </button>
+
+          <button type="button" class="service-card" data-page="membership">
+            <span>👥</span>
+            <strong>সদস্য</strong>
+            <small>সংগঠনের সদস্য হওয়ার আবেদন</small>
+          </button>
+
+          <button type="button" class="service-card" data-page="notices">
+            <span>📢</span>
+            <strong>নোটিশ ও কার্যক্রম</strong>
+            <small>সর্বশেষ ঘোষণা ও কার্যক্রম</small>
+          </button>
+
+          <button type="button" class="service-card" data-page="applications">
+            <span>📋</span>
+            <strong>আমার আবেদন</strong>
+            <small>আবেদনের অবস্থা দেখুন</small>
+          </button>
+
+          <button type="button" class="service-card" data-page="profile">
+            <span>👤</span>
+            <strong>আমার প্রোফাইল</strong>
+            <small>নিজের তথ্য দেখুন</small>
+          </button>
+        </div>
+      </section>
+
+      <section id="bloodRegister" class="content-panel" hidden>
+        <h2>রক্তদাতা হিসেবে নিবন্ধন</h2>
+        <form id="bloodDonorForm">
+          <label for="donorBloodGroup">রক্তের গ্রুপ</label>
+          <select id="donorBloodGroup" required>
+            <option value="">নির্বাচন করুন</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option>
+            <option>AB+</option><option>AB-</option>
+          </select>
+
+          <label for="donorPhone">মোবাইল নম্বর</label>
+          <input type="tel" id="donorPhone" required>
+
+          <label for="donorDistrict">জেলা</label>
+          <input type="text" id="donorDistrict" required>
+
+          <label for="donorUpazila">উপজেলা</label>
+          <input type="text" id="donorUpazila" required>
+
+          <label for="donorLastDonation">সর্বশেষ রক্তদানের তারিখ</label>
+          <input type="date" id="donorLastDonation">
+
+          <button type="submit" class="primary-btn">রক্তদাতা হিসেবে আবেদন করুন</button>
+        </form>
+      </section>
+
+      <section id="bloodSearch" class="content-panel" hidden>
+        <h2>রক্তদাতা খুঁজুন</h2>
+        <form id="bloodSearchForm">
+          <label for="searchBloodGroup">রক্তের গ্রুপ</label>
+          <select id="searchBloodGroup">
+            <option value="">সব গ্রুপ</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option>
+            <option>AB+</option><option>AB-</option>
+          </select>
+
+          <label for="searchDistrict">জেলা</label>
+          <input type="text" id="searchDistrict" placeholder="জেলার নাম">
+
+          <button type="submit" class="primary-btn">খুঁজুন</button>
+        </form>
+        <div id="bloodDonorResults"></div>
+      </section>
+
+      <section id="help" class="content-panel" hidden>
+        <h2>মানবিক সহায়তার আবেদন</h2>
+        <form id="helpRequestForm">
+          <label for="helpName">আবেদনকারীর নাম</label>
+          <input type="text" id="helpName" required>
+
+          <label for="helpPhone">মোবাইল নম্বর</label>
+          <input type="tel" id="helpPhone" required>
+
+          <label for="helpType">সহায়তার ধরন</label>
+          <select id="helpType" required>
+            <option value="">নির্বাচন করুন</option>
+            <option value="medical">চিকিৎসা সহায়তা</option>
+            <option value="food">খাদ্য সহায়তা</option>
+            <option value="education">শিক্ষা সহায়তা</option>
+            <option value="other">অন্যান্য</option>
+          </select>
+
+          <label for="helpAddress">ঠিকানা</label>
+          <textarea id="helpAddress" required></textarea>
+
+          <label for="helpDetails">আবেদনের বিস্তারিত</label>
+          <textarea id="helpDetails" required></textarea>
+
+          <button type="submit" class="primary-btn">আবেদন জমা দিন</button>
+        </form>
+      </section>
+
+      <section id="organizations" class="content-panel" hidden>
+        <h2>সংগঠন</h2>
+        <form id="organizationForm">
+          <label for="organizationName">সংগঠনের নাম</label>
+          <input type="text" id="organizationName" required>
+
+          <label for="organizationAddress">সংগঠনের ঠিকানা</label>
+          <textarea id="organizationAddress" required></textarea>
+
+          <label for="organizationDescription">সংগঠনের পরিচিতি</label>
+          <textarea id="organizationDescription"></textarea>
+
+          <button type="submit" class="primary-btn">সংগঠন তৈরির আবেদন</button>
+        </form>
+
+        <hr>
+
+        <h3>সংগঠনে যোগ দিন</h3>
+        <form id="membershipForm">
+          <label for="membershipOrganizationId">সংগঠনের আইডি</label>
+          <input type="text" id="membershipOrganizationId" required>
+          <button type="submit" class="primary-btn">সদস্য হওয়ার আবেদন</button>
+        </form>
+      </section>
+
+      <section id="notices" class="content-panel" hidden>
+        <h2>নোটিশ ও কার্যক্রম</h2>
+        <div id="noticeList">নোটিশ লোড হচ্ছে...</div>
+      </section>
+
+      <section id="applications" class="content-panel" hidden>
+        <h2>আমার আবেদনসমূহ</h2>
+        <div id="myApplications">আবেদন লোড হচ্ছে...</div>
+      </section>
+
+      <section id="profile" class="content-panel" hidden>
+        <h2>আমার প্রোফাইল</h2>
+        <div id="profileDetails"></div>
+      </section>
+
+      <section id="adminSection" class="content-panel" hidden>
+        <h2>সুপার অ্যাডমিন প্যানেল</h2>
+        <div id="adminContent"></div>
+      </section>
+
+      <button type="button" id="backToDashboard" class="text-btn" hidden>
+        ড্যাশবোর্ডে ফিরে যান
+      </button>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>মানবিক BD</p>
+    <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
+    <small>© 2026 মানবিক BD — সর্বস্বত্ব সংরক্ষিত</small>
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+
+</body>
+  </html>
+  
