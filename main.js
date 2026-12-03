@@ -31,6 +31,7 @@ let authReady = false;
 let authNoticeAfterSignOut = "";
 
 const SUPER_ADMIN_EMAIL = "manobikbd.network@gmail.com";
+const SUPER_ADMIN_UID = "PbiLKB6nLrZ2i5Pa5KIent2T9y22";
 
 const $ = id => document.getElementById(id);
 
@@ -49,9 +50,7 @@ function showMessage(message, isError = true) {
 
 function bind(id, eventName, callback) {
   const element = $(id);
-  if (element) {
-    element.addEventListener(eventName, callback);
-  }
+  if (element) element.addEventListener(eventName, callback);
 }
 
 function escapeHTML(value) {
@@ -293,6 +292,55 @@ bind("registerForm", "submit", async event => {
 });
 
 // ========================================
+// PROFILE READER
+// ========================================
+
+async function readSuperAdminProfile(user) {
+  const possiblePaths = [
+    doc(db, "user", "users"),
+    doc(db, "user", user.uid)
+  ];
+
+  let lastError = null;
+
+  for (const profileRef of possiblePaths) {
+    try {
+      const snapshot = await getDoc(profileRef);
+
+      console.log(
+        "SUPER ADMIN PROFILE CHECK:",
+        profileRef.path,
+        snapshot.exists()
+      );
+
+      if (!snapshot.exists()) continue;
+
+      const profile = snapshot.data();
+
+      if (
+        profile.role === "superAdmin" &&
+        profile.status === "active" &&
+        profile.email?.toLowerCase() === SUPER_ADMIN_EMAIL
+      ) {
+        return profile;
+      }
+
+    } catch (error) {
+      console.error(
+        "SUPER ADMIN PROFILE READ ERROR:",
+        profileRef.path,
+        error
+      );
+      lastError = error;
+    }
+  }
+
+  if (lastError) throw lastError;
+
+  return null;
+}
+
+// ========================================
 // AUTH STATE AND ACCOUNT APPROVAL
 // ========================================
 
@@ -324,50 +372,54 @@ onAuthStateChanged(auth, async user => {
 
     const userEmail = (user.email || "").toLowerCase();
 
-    const isSuperAdmin = userEmail === SUPER_ADMIN_EMAIL;
+    const isSuperAdmin =
+      userEmail === SUPER_ADMIN_EMAIL &&
+      user.uid === SUPER_ADMIN_UID;
 
-    // Super Admin: user/users
-    // সাধারণ সদস্য: users/{uid}
-    const profileRef = isSuperAdmin
-      ? doc(db, "user", "users")
-      : doc(db, "users", user.uid);
+    let profile = null;
 
-    const snapshot = await getDoc(profileRef);
+    if (isSuperAdmin) {
+      console.log("STEP 2: Checking Super Admin profile");
 
-    console.log("STEP 2: Profile read", snapshot.exists());
+      profile = await readSuperAdminProfile(user);
 
-    if (!snapshot.exists()) {
-      authNoticeAfterSignOut = isSuperAdmin
-        ? "Super Admin প্রোফাইল পাওয়া যায়নি।"
-        : "আপনার প্রোফাইল পাওয়া যায়নি।";
+      if (!profile) {
+        authNoticeAfterSignOut =
+          "Super Admin প্রোফাইল পাওয়া যায়নি অথবা তথ্য মেলেনি।";
 
-      await signOut(auth);
-      return;
+        await signOut(auth);
+        return;
+      }
+
+    } else {
+      console.log("STEP 2: Checking member profile");
+
+      const profileRef = doc(db, "users", user.uid);
+      const snapshot = await getDoc(profileRef);
+
+      console.log("MEMBER PROFILE EXISTS:", snapshot.exists());
+
+      if (!snapshot.exists()) {
+        authNoticeAfterSignOut =
+          "আপনার প্রোফাইল পাওয়া যায়নি।";
+
+        await signOut(auth);
+        return;
+      }
+
+      profile = snapshot.data();
+
+      if (profile.role !== "member") {
+        authNoticeAfterSignOut =
+          "আপনার অ্যাকাউন্টের ভূমিকা সঠিক নয়।";
+
+        await signOut(auth);
+        return;
+      }
     }
-
-    const profile = snapshot.data();
 
     console.log("STEP 3: Profile data", profile);
 
-    // Super Admin পরিচয় যাচাই
-    if (isSuperAdmin && profile.role !== "superAdmin") {
-      authNoticeAfterSignOut =
-        "Super Admin পরিচয় যাচাই করা যায়নি।";
-
-      await signOut(auth);
-      return;
-    }
-
-    // সাধারণ সদস্যের ভূমিকা যাচাই
-    if (!isSuperAdmin && profile.role !== "member") {
-      authNoticeAfterSignOut =
-        "আপনার অ্যাকাউন্টের ভূমিকা সঠিক নয়।";
-
-      await signOut(auth);
-      return;
-    }
-
-    // অ্যাকাউন্ট Active না হলে প্রবেশ বন্ধ
     if (profile.status !== "active") {
       authNoticeAfterSignOut = isSuperAdmin
         ? "Super Admin অ্যাকাউন্ট Active নয়।"
@@ -385,7 +437,7 @@ onAuthStateChanged(auth, async user => {
     showDashboard();
 
   } catch (error) {
-    console.error("LOGIN ERROR:", error);
+    console.error("AUTH PROFILE ERROR:", error);
 
     currentUser = null;
     currentProfile = null;
@@ -720,5 +772,5 @@ async function loadNotices() {
     container.textContent =
       "নোটিশ লোড করা যায়নি: " + error.message;
   }
-      }
-    
+}
+  
