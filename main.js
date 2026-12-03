@@ -318,7 +318,10 @@ onAuthStateChanged(auth, async user => {
 
     if (!snapshot.exists()) {
       await signOut(auth);
-      showMessage("আপনার প্রোফাইল পাওয়া যায়নি। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।");
+      showMessage(
+  "প্রোফাইল পাওয়া যায়নি। UID: " + user.uid +
+  " | Project: " + db.app.options.projectId
+);
       return;
     }
 
