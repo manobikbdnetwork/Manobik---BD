@@ -295,73 +295,44 @@ bind("registerForm", "submit", async event => {
 // PROFILE READER - SUPER ADMIN
 // ========================================
 
+
 async function readSuperAdminProfile(user) {
-  if (
-    user.uid !== SUPER_ADMIN_UID ||
-    (user.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL
-  ) {
-    throw new Error("Super Admin পরিচয় মেলেনি।");
+  const SUPER_ADMIN_UID = "PbiLKB6nLrZ2i5Pa5KIent2T9y22";
+  const SUPER_ADMIN_EMAIL = "manobikbd.network@gmail.com";
+
+  if (!user || user.uid !== SUPER_ADMIN_UID) {
+    throw new Error("অনুমোদিত Super Admin অ্যাকাউন্ট নয়");
   }
 
-  let profile = null;
-  let foundBy = "";
-
-  // প্রথমে নির্দিষ্ট Document ID দিয়ে খোঁজা
-  const profileRef = doc(db, "MANOBIK-BD", SUPER_ADMIN_UID);
-  const snapshot = await getDoc(profileRef);
-
-  console.log("PROJECT ID:", db.app.options.projectId);
-  console.log("PROFILE PATH:", profileRef.path);
-  console.log("DIRECT DOCUMENT EXISTS:", snapshot.exists());
-
-  if (snapshot.exists()) {
-    profile = snapshot.data();
-    foundBy = "Document ID";
-  } else {
-    // Document ID দিয়ে না পেলে Email দিয়ে খোঁজা
-    console.log("Trying email-based profile lookup...");
-
-    const profileQuery = query(
-      collection(db, "MANOBIK-BD"),
-      where("email", "==", SUPER_ADMIN_EMAIL)
-    );
-
-    const querySnapshot = await getDocs(profileQuery);
-
-    console.log("EMAIL QUERY RESULT:", querySnapshot.size);
-
-    const matchingDoc = querySnapshot.docs.find(
-      item => item.id === SUPER_ADMIN_UID
-    );
-
-    if (matchingDoc) {
-      profile = matchingDoc.data();
-      foundBy = "Email Query";
-    }
+  if ((user.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL) {
+    throw new Error("Super Admin ইমেইল মিলছে না");
   }
 
-  if (!profile) {
-    throw new Error(
-      "Super Admin Profile পাওয়া যায়নি।" +
-      " | UID: " + user.uid +
-      " | Collection: MANOBIK-BD" +
-      " | Project: " + db.app.options.projectId
-    );
+  const profileRef = doc(
+    db,
+    "MANOBIK-BD",
+    SUPER_ADMIN_UID
+  );
+
+  const profileSnap = await getDoc(profileRef);
+
+  if (!profileSnap.exists()) {
+    throw new Error("MANOBIK-BD collection-এ Super Admin Profile পাওয়া যায়নি");
   }
 
-  console.log("PROFILE FOUND BY:", foundBy);
-  console.log("SUPER ADMIN PROFILE:", profile);
+  const profile = profileSnap.data();
 
   if (
     profile.role !== "superAdmin" ||
     profile.status !== "active" ||
     (profile.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL
   ) {
-    throw new Error("Super Admin তথ্য সঠিক নয়।");
+    throw new Error("Super Admin Profile-এর তথ্য সঠিক নয়");
   }
 
   return profile;
 }
+
 
 // ========================================
 // AUTH STATE AND ACCOUNT APPROVAL
