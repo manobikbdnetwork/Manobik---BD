@@ -292,7 +292,7 @@ bind("registerForm", "submit", async event => {
 });
 
 // ========================================
-// PROFILE READER
+// PROFILE READER - SUPER ADMIN
 // ========================================
 
 async function readSuperAdminProfile(user) {
@@ -303,24 +303,54 @@ async function readSuperAdminProfile(user) {
     throw new Error("Super Admin পরিচয় মেলেনি।");
   }
 
-  const profileRef = doc(db, "MANOBIK-BD", SUPER_ADMIN_UID);
+  let profile = null;
+  let foundBy = "";
 
+  // প্রথমে নির্দিষ্ট Document ID দিয়ে খোঁজা
+  const profileRef = doc(db, "MANOBIK-BD", SUPER_ADMIN_UID);
   const snapshot = await getDoc(profileRef);
 
   console.log("PROJECT ID:", db.app.options.projectId);
   console.log("PROFILE PATH:", profileRef.path);
-  console.log("PROFILE EXISTS:", snapshot.exists());
+  console.log("DIRECT DOCUMENT EXISTS:", snapshot.exists());
 
-  if (!snapshot.exists()) {
+  if (snapshot.exists()) {
+    profile = snapshot.data();
+    foundBy = "Document ID";
+  } else {
+    // Document ID দিয়ে না পেলে Email দিয়ে খোঁজা
+    console.log("Trying email-based profile lookup...");
+
+    const profileQuery = query(
+      collection(db, "MANOBIK-BD"),
+      where("email", "==", SUPER_ADMIN_EMAIL)
+    );
+
+    const querySnapshot = await getDocs(profileQuery);
+
+    console.log("EMAIL QUERY RESULT:", querySnapshot.size);
+
+    const matchingDoc = querySnapshot.docs.find(
+      item => item.id === SUPER_ADMIN_UID
+    );
+
+    if (matchingDoc) {
+      profile = matchingDoc.data();
+      foundBy = "Email Query";
+    }
+  }
+
+  if (!profile) {
     throw new Error(
-      "Profile পাওয়া যায়নি" +
+      "Super Admin Profile পাওয়া যায়নি।" +
       " | UID: " + user.uid +
-      " | Path: " + profileRef.path +
+      " | Collection: MANOBIK-BD" +
       " | Project: " + db.app.options.projectId
     );
   }
 
-  const profile = snapshot.data();
+  console.log("PROFILE FOUND BY:", foundBy);
+  console.log("SUPER ADMIN PROFILE:", profile);
 
   if (
     profile.role !== "superAdmin" ||
