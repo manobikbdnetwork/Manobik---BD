@@ -397,4 +397,28 @@ textarea {
     padding: 17px;
   }
   }
-  
+
+
+/* Full screen layout and footer fix */
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main.container {
+  flex: 1 0 auto;
+  width: min(100% - 28px, 1100px);
+}
+
+.site-footer {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+
