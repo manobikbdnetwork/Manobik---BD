@@ -314,7 +314,7 @@ onAuthStateChanged(auth, async user => {
   }
 
   try {
-    const snapshot = await getDoc(doc(db, "user", user.uid));
+    const snapshot = await getDoc(doc(db, "user", "users"));
 
     if (!snapshot.exists()) {
       await signOut(auth);
