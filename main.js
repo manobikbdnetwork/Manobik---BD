@@ -312,8 +312,11 @@ console.log("PROFILE PATH:", profileRef.path);
 
   if (!snapshot.exists()) {
   throw new Error(
-    "Profile পাওয়া যায়নি | UID: " + user.uid +
-    " | Path: " + profileRef.path
+    "Profile পাওয়া যায়নি" +
+    " | UID: " + user.uid +
+    " | Path: " + profileRef.path +
+    " | Project: " + db.app.options.projectId +
+    " | Database: " + db._databaseId.database
   );
   }
 
