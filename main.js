@@ -300,6 +300,9 @@ async function readSuperAdminProfile(user) {
   const profileRef = doc(db, "user", user.uid);
 
   const snapshot = await getDoc(profileRef);
+  console.log("PROJECT ID:", db.app.options.projectId);
+console.log("DATABASE:", db._databaseId);
+console.log("PROFILE PATH:", profileRef.path);
 
   console.log(
     "SUPER ADMIN PROFILE CHECK:",
