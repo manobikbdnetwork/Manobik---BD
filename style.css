@@ -399,26 +399,30 @@ textarea {
   }
 
 
-/* Full screen layout and footer fix */
-html {
+/* Final mobile footer layout */
+html,
+body {
+  width: 100%;
   min-height: 100%;
+  margin: 0;
 }
 
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
 }
 
 main.container {
-  flex: 1 0 auto;
   width: min(100% - 28px, 1100px);
+  margin: 22px auto;
+  min-height: 0;
 }
 
 .site-footer {
-  margin-top: auto;
-  flex-shrink: 0;
+  margin-top: 0;
+  width: 100%;
 }
 
 
