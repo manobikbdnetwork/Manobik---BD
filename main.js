@@ -298,15 +298,7 @@ bind("registerForm", "submit", async event => {
 
 
 async function readSuperAdminProfile(user) {
-  const profileRef = doc(
-  db,
-  "user",
-  user.uid,
-  "user",
-  "user",
-  "user",
-  user.uid
-);
+  const profileRef = doc(db, "MANOBIK-BD", user.uid);
   
   const snapshot = await getDocFromServer(profileRef);
   console.log("PROJECT ID:", db.app.options.projectId);
