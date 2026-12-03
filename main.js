@@ -20,11 +20,21 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
+// ========================================
+// GLOBAL STATE
+// ========================================
+
 let currentUser = null;
 let currentProfile = null;
 let registrationInProgress = false;
+let authReady = false;
 
 const $ = id => document.getElementById(id);
+
+function setText(id, value) {
+  const element = $(id);
+  if (element) element.textContent = value;
+}
 
 function showMessage(message, isError = true) {
   const element = $("authMessage");
@@ -34,100 +44,15 @@ function showMessage(message, isError = true) {
   element.style.color = isError ? "#b13b31" : "#087747";
 }
 
-function showAuthChoice() {
-  $("authChoice").hidden = false;
-  $("loginForm").hidden = true;
-  $("registerForm").hidden = true;
-  showMessage("");
-}
-
-function showLogin() {
-  $("authChoice").hidden = true;
-  $("loginForm").hidden = false;
-  $("registerForm").hidden = true;
-  showMessage("");
-}
-
-function showRegister() {
-  $("authChoice").hidden = true;
-  $("loginForm").hidden = true;
-  $("registerForm").hidden = false;
-  showMessage("");
-}
-
-function hideAllPages() {
-  [
-    "bloodRegister",
-    "bloodSearch",
-    "help",
-    "organizations",
-    "membership",
-    "notices",
-    "applications",
-    "profile",
-    "adminSection"
-  ].forEach(id => {
-    const element = $(id);
-    if (element) element.hidden = true;
-  });
-
-  $("backToDashboard").hidden = true;
-}
-
-function showDashboard() {
-  $("authSection").hidden = true;
-  $("dashboardSection").hidden = false;
-
-  hideAllPages();
-
-  document.querySelector(".service-section").hidden = false;
-  document.querySelector(".dashboard-header").hidden = false;
-
-  $("welcomeUser").textContent =
-    `স্বাগতম, ${currentProfile?.name || currentUser?.email || ""}`;
-
-  loadProfile();
-}
-
-function showPage(pageId) {
-  hideAllPages();
-
-  document.querySelector(".service-section").hidden = true;
-  document.querySelector(".dashboard-header").hidden = true;
-
-  const page = $(pageId);
-
-  if (page) {
-    page.hidden = false;
-    $("backToDashboard").hidden = false;
+function bind(id, eventName, callback) {
+  const element = $(id);
+  if (element) {
+    element.addEventListener(eventName, callback);
   }
-
-  if (pageId === "applications") loadApplications();
-  if (pageId === "notices") loadNotices();
-  if (pageId === "profile") loadProfile();
-  if (pageId === "bloodSearch") $("bloodDonorResults").innerHTML = "";
-}
-
-function returnDashboard() {
-  hideAllPages();
-
-  document.querySelector(".service-section").hidden = false;
-  document.querySelector(".dashboard-header").hidden = false;
-}
-
-async function loadProfile() {
-  if (!currentUser || !currentProfile) return;
-
-  $("profileDetails").innerHTML = `
-    <p><strong>নাম:</strong> ${escapeHTML(currentProfile.name || "")}</p>
-    <p><strong>ইমেইল:</strong> ${escapeHTML(currentProfile.email || "")}</p>
-    <p><strong>অ্যাকাউন্ট:</strong> ${escapeHTML(currentProfile.status || "")}</p>
-    <p><strong>ভূমিকা:</strong> ${escapeHTML(currentProfile.role || "")}</p>
-  `;
 }
 
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -136,15 +61,162 @@ function escapeHTML(value) {
   })[char]);
 }
 
-// LOGIN
-$("showLoginBtn").addEventListener("click", showLogin);
-$("backFromLogin").addEventListener("click", showAuthChoice);
+function showAuthChoice() {
+  if ($("authChoice")) $("authChoice").hidden = false;
+  if ($("loginForm")) $("loginForm").hidden = true;
+  if ($("registerForm")) $("registerForm").hidden = true;
+  showMessage("");
+}
 
-$("loginForm").addEventListener("submit", async event => {
+function showLogin() {
+  if ($("authChoice")) $("authChoice").hidden = true;
+  if ($("loginForm")) $("loginForm").hidden = false;
+  if ($("registerForm")) $("registerForm").hidden = true;
+  showMessage("");
+}
+
+function showRegister() {
+  if ($("authChoice")) $("authChoice").hidden = true;
+  if ($("loginForm")) $("loginForm").hidden = true;
+  if ($("registerForm")) $("registerForm").hidden = false;
+  showMessage("");
+}
+
+// ========================================
+// PAGE NAVIGATION
+// ========================================
+
+const pageIds = [
+  "bloodRegister",
+  "bloodSearch",
+  "help",
+  "organizations",
+  "membership",
+  "notices",
+  "applications",
+  "profile",
+  "adminSection"
+];
+
+function hideAllPages() {
+  pageIds.forEach(id => {
+    const element = $(id);
+    if (element) element.hidden = true;
+  });
+
+  if ($("backToDashboard")) {
+    $("backToDashboard").hidden = true;
+  }
+}
+
+function showDashboard() {
+  if ($("authSection")) $("authSection").hidden = true;
+  if ($("dashboardSection")) $("dashboardSection").hidden = false;
+
+  hideAllPages();
+
+  const serviceSection = document.querySelector(".service-section");
+  const dashboardHeader = document.querySelector(".dashboard-header");
+
+  if (serviceSection) serviceSection.hidden = false;
+  if (dashboardHeader) dashboardHeader.hidden = false;
+
+  setText(
+    "welcomeUser",
+    `স্বাগতম, ${currentProfile?.name || currentUser?.email || ""}`
+  );
+
+  loadProfile();
+}
+
+function showPage(pageId) {
+  hideAllPages();
+
+  const serviceSection = document.querySelector(".service-section");
+  const dashboardHeader = document.querySelector(".dashboard-header");
+
+  if (serviceSection) serviceSection.hidden = true;
+  if (dashboardHeader) dashboardHeader.hidden = true;
+
+  // Membership form organizations section-এর মধ্যে থাকলে
+  // organizations section-এ নিয়ে যাবে।
+  const actualPageId =
+    pageId === "membership" && !$("membership")
+      ? "organizations"
+      : pageId;
+
+  const page = $(actualPageId);
+
+  if (page) {
+    page.hidden = false;
+
+    if ($("backToDashboard")) {
+      $("backToDashboard").hidden = false;
+    }
+  }
+
+  if (pageId === "applications") loadApplications();
+  if (pageId === "notices") loadNotices();
+  if (pageId === "profile") loadProfile();
+
+  if (pageId === "bloodSearch" && $("bloodDonorResults")) {
+    $("bloodDonorResults").innerHTML = "";
+  }
+}
+
+function returnDashboard() {
+  hideAllPages();
+
+  const serviceSection = document.querySelector(".service-section");
+  const dashboardHeader = document.querySelector(".dashboard-header");
+
+  if (serviceSection) serviceSection.hidden = false;
+  if (dashboardHeader) dashboardHeader.hidden = false;
+}
+
+// ========================================
+// PROFILE
+// ========================================
+
+async function loadProfile() {
+  if (!currentUser || !currentProfile) return;
+
+  const container = $("profileDetails");
+  if (!container) return;
+
+  container.innerHTML = `
+    <p><strong>নাম:</strong>
+      ${escapeHTML(currentProfile.name || "")}
+    </p>
+    <p><strong>ইমেইল:</strong>
+      ${escapeHTML(currentProfile.email || currentUser.email || "")}
+    </p>
+    <p><strong>অ্যাকাউন্ট:</strong>
+      ${escapeHTML(currentProfile.status || "")}
+    </p>
+    <p><strong>ভূমিকা:</strong>
+      ${escapeHTML(currentProfile.role || "")}
+    </p>
+  `;
+}
+
+// ========================================
+// LOGIN
+// ========================================
+
+bind("showLoginBtn", "click", showLogin);
+bind("backFromLogin", "click", showAuthChoice);
+
+bind("loginForm", "submit", async event => {
   event.preventDefault();
 
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
+  const email = $("loginEmail")?.value.trim();
+  const password = $("loginPassword")?.value;
+
+  if (!email || !password) {
+    showMessage("ইমেইল ও পাসওয়ার্ড দিন।");
+    return;
+  }
 
   try {
     showMessage("লগইন হচ্ছে...", false);
@@ -152,22 +224,26 @@ $("loginForm").addEventListener("submit", async event => {
     await signInWithEmailAndPassword(auth, email, password);
 
   } catch (error) {
+    console.error(error);
     showMessage("লগইন ব্যর্থ: " + error.message);
   }
 });
 
+// ========================================
 // REGISTRATION
-$("showRegisterBtn").addEventListener("click", showRegister);
-$("backFromRegister").addEventListener("click", showAuthChoice);
+// ========================================
 
-$("registerForm").addEventListener("submit", async event => {
+bind("showRegisterBtn", "click", showRegister);
+bind("backFromRegister", "click", showAuthChoice);
+
+bind("registerForm", "submit", async event => {
   event.preventDefault();
 
-  const name = $("registerName").value.trim();
-  const email = $("registerEmail").value.trim();
-  const password = $("registerPassword").value;
+  const name = $("registerName")?.value.trim();
+  const email = $("registerEmail")?.value.trim();
+  const password = $("registerPassword")?.value;
 
-  if (!name || !email || password.length < 6) {
+  if (!name || !email || !password || password.length < 6) {
     showMessage("সঠিক তথ্য দিন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
     return;
   }
@@ -191,39 +267,47 @@ $("registerForm").addEventListener("submit", async event => {
       createdAt: serverTimestamp()
     });
 
-    currentUser = credential.user;
-
-    const snapshot = await getDoc(
-      doc(db, "users", credential.user.uid)
-    );
-
-    currentProfile = snapshot.data();
-
     registrationInProgress = false;
 
-    $("authSection").hidden = true;
-    $("dashboardSection").hidden = true;
-
-    alert("রেজিস্ট্রেশন সফল হয়েছে। অ্যাডমিন অনুমোদনের পর আপনি সেবা ব্যবহার করতে পারবেন।");
+    alert(
+      "রেজিস্ট্রেশন সফল হয়েছে। অ্যাডমিন অনুমোদনের পর আপনি সেবা ব্যবহার করতে পারবেন।"
+    );
 
     await signOut(auth);
 
   } catch (error) {
     registrationInProgress = false;
+    console.error(error);
+
     showMessage("রেজিস্ট্রেশন ব্যর্থ: " + error.message);
+
+    // Auth account তৈরি হলেও Firestore profile না তৈরি হলে
+    // ব্যবহারকারীকে লগইন অবস্থায় রাখা হবে না।
+    if (auth.currentUser) {
+      try {
+        await signOut(auth);
+      } catch (signOutError) {
+        console.error(signOutError);
+      }
+    }
   }
 });
 
-// AUTH STATE
+// ========================================
+// AUTH STATE AND ACCOUNT APPROVAL
+// ========================================
+
 onAuthStateChanged(auth, async user => {
   if (registrationInProgress) return;
+
+  authReady = true;
 
   if (!user) {
     currentUser = null;
     currentProfile = null;
 
-    $("authSection").hidden = false;
-    $("dashboardSection").hidden = true;
+    if ($("authSection")) $("authSection").hidden = false;
+    if ($("dashboardSection")) $("dashboardSection").hidden = true;
 
     showAuthChoice();
     return;
@@ -234,15 +318,19 @@ onAuthStateChanged(auth, async user => {
 
     if (!snapshot.exists()) {
       await signOut(auth);
-      showMessage("আপনার প্রোফাইল পাওয়া যায়নি।");
+      showMessage("আপনার প্রোফাইল পাওয়া যায়নি। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।");
       return;
     }
 
     const profile = snapshot.data();
 
+    // Active status ছাড়া কোনো সাধারণ সদস্য প্রবেশ করতে পারবে না।
+    // Super Admin-এর ক্ষেত্রেও status active থাকতে হবে।
     if (profile.status !== "active") {
       await signOut(auth);
-      showMessage("আপনার অ্যাকাউন্ট এখনো অনুমোদিত নয়। অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।");
+      showMessage(
+        "আপনার অ্যাকাউন্ট এখনো অনুমোদিত নয়। অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।"
+      );
       return;
     }
 
@@ -253,48 +341,62 @@ onAuthStateChanged(auth, async user => {
 
   } catch (error) {
     console.error(error);
+
     showMessage("অ্যাকাউন্ট তথ্য লোড করা যায়নি: " + error.message);
   }
 });
 
+// ========================================
 // LOGOUT
-$("logoutBtn").addEventListener("click", async () => {
+// ========================================
+
+bind("logoutBtn", "click", async () => {
   try {
     await signOut(auth);
   } catch (error) {
+    console.error(error);
     alert("লগআউট করা যায়নি: " + error.message);
   }
 });
 
-// PAGE NAVIGATION
+// ========================================
+// PAGE BUTTONS
+// ========================================
+
 document.querySelectorAll(".service-card").forEach(button => {
   button.addEventListener("click", () => {
-    showPage(button.dataset.page);
+    const pageId = button.dataset.page;
+    if (pageId) showPage(pageId);
   });
 });
 
-$("backToDashboard").addEventListener("click", returnDashboard);
+bind("backToDashboard", "click", returnDashboard);
 
+// ========================================
 // BLOOD DONOR REGISTRATION
-$("bloodDonorForm").addEventListener("submit", async event => {
+// ========================================
+
+bind("bloodDonorForm", "submit", async event => {
   event.preventDefault();
 
-  if (!currentUser) return;
+  if (!currentUser || !currentProfile) {
+    alert("প্রথমে লগইন করুন।");
+    return;
+  }
 
   try {
     const donorRef = doc(db, "bloodDonors", currentUser.uid);
-
     const existing = await getDoc(donorRef);
 
     await setDoc(donorRef, {
       uid: currentUser.uid,
-      name: currentProfile.name,
+      name: currentProfile.name || "",
       email: currentUser.email || "",
-      bloodGroup: $("donorBloodGroup").value,
-      phone: $("donorPhone").value.trim(),
-      district: $("donorDistrict").value.trim(),
-      upazila: $("donorUpazila").value.trim(),
-      lastDonation: $("donorLastDonation").value,
+      bloodGroup: $("donorBloodGroup")?.value || "",
+      phone: $("donorPhone")?.value.trim() || "",
+      district: $("donorDistrict")?.value.trim() || "",
+      upazila: $("donorUpazila")?.value.trim() || "",
+      lastDonation: $("donorLastDonation")?.value || "",
       status: existing.exists()
         ? existing.data().status
         : "pending",
@@ -306,18 +408,23 @@ $("bloodDonorForm").addEventListener("submit", async event => {
     event.target.reset();
 
   } catch (error) {
+    console.error(error);
     alert("আবেদন জমা হয়নি: " + error.message);
   }
 });
 
+// ========================================
 // BLOOD DONOR SEARCH
-$("bloodSearchForm").addEventListener("submit", async event => {
+// ========================================
+
+bind("bloodSearchForm", "submit", async event => {
   event.preventDefault();
 
-  const bloodGroup = $("searchBloodGroup").value;
-  const district = $("searchDistrict").value.trim();
-
+  const bloodGroup = $("searchBloodGroup")?.value || "";
+  const district = $("searchDistrict")?.value.trim() || "";
   const results = $("bloodDonorResults");
+
+  if (!results) return;
 
   results.textContent = "খোঁজা হচ্ছে...";
 
@@ -333,8 +440,10 @@ $("bloodSearchForm").addEventListener("submit", async event => {
       .map(item => item.data())
       .filter(donor =>
         (!bloodGroup || donor.bloodGroup === bloodGroup) &&
-        (!district ||
-          (donor.district || "").toLowerCase() === district.toLowerCase())
+        (
+          !district ||
+          (donor.district || "").toLowerCase() === district.toLowerCase()
+        )
       );
 
     if (!donors.length) {
@@ -344,33 +453,41 @@ $("bloodSearchForm").addEventListener("submit", async event => {
 
     results.innerHTML = donors.map(donor => `
       <div class="content-panel">
-        <strong>${escapeHTML(donor.name || "")}</strong>
-        <p>রক্তের গ্রুপ: ${escapeHTML(donor.bloodGroup || "")}</p>
-        <p>জেলা: ${escapeHTML(donor.district || "")}</p>
-        <p>উপজেলা: ${escapeHTML(donor.upazila || "")}</p>
-        <p>মোবাইল: ${escapeHTML(donor.phone || "")}</p>
+        <strong>${escapeHTML(donor.name)}</strong>
+        <p>রক্তের গ্রুপ: ${escapeHTML(donor.bloodGroup)}</p>
+        <p>জেলা: ${escapeHTML(donor.district)}</p>
+        <p>উপজেলা: ${escapeHTML(donor.upazila)}</p>
+        <p>মোবাইল: ${escapeHTML(donor.phone)}</p>
       </div>
     `).join("");
 
   } catch (error) {
-    results.textContent = "রক্তদাতার তথ্য লোড করা যায়নি: " + error.message;
+    console.error(error);
+    results.textContent =
+      "রক্তদাতার তথ্য লোড করা যায়নি: " + error.message;
   }
 });
 
+// ========================================
 // HUMANITARIAN HELP REQUEST
-$("helpRequestForm").addEventListener("submit", async event => {
+// ========================================
+
+bind("helpRequestForm", "submit", async event => {
   event.preventDefault();
 
-  if (!currentUser) return;
+  if (!currentUser) {
+    alert("প্রথমে লগইন করুন।");
+    return;
+  }
 
   try {
     await addDoc(collection(db, "helpRequests"), {
       uid: currentUser.uid,
-      name: $("helpName").value.trim(),
-      phone: $("helpPhone").value.trim(),
-      type: $("helpType").value,
-      address: $("helpAddress").value.trim(),
-      details: $("helpDetails").value.trim(),
+      name: $("helpName")?.value.trim() || "",
+      phone: $("helpPhone")?.value.trim() || "",
+      type: $("helpType")?.value || "",
+      address: $("helpAddress")?.value.trim() || "",
+      details: $("helpDetails")?.value.trim() || "",
       status: "pending",
       createdAt: serverTimestamp()
     });
@@ -379,22 +496,29 @@ $("helpRequestForm").addEventListener("submit", async event => {
     event.target.reset();
 
   } catch (error) {
+    console.error(error);
     alert("আবেদন জমা হয়নি: " + error.message);
   }
 });
 
+// ========================================
 // ORGANIZATION REQUEST
-$("organizationForm").addEventListener("submit", async event => {
+// ========================================
+
+bind("organizationForm", "submit", async event => {
   event.preventDefault();
 
-  if (!currentUser) return;
+  if (!currentUser) {
+    alert("প্রথমে লগইন করুন।");
+    return;
+  }
 
   try {
     await addDoc(collection(db, "organizationRequests"), {
       uid: currentUser.uid,
-      organizationName: $("organizationName").value.trim(),
-      address: $("organizationAddress").value.trim(),
-      description: $("organizationDescription").value.trim(),
+      organizationName: $("organizationName")?.value.trim() || "",
+      address: $("organizationAddress")?.value.trim() || "",
+      description: $("organizationDescription")?.value.trim() || "",
       status: "pending",
       fee: 199,
       createdAt: serverTimestamp()
@@ -404,24 +528,36 @@ $("organizationForm").addEventListener("submit", async event => {
     event.target.reset();
 
   } catch (error) {
+    console.error(error);
     alert("আবেদন জমা হয়নি: " + error.message);
   }
 });
 
+// ========================================
 // MEMBERSHIP REQUEST
-$("membershipForm").addEventListener("submit", async event => {
+// ========================================
+
+bind("membershipForm", "submit", async event => {
   event.preventDefault();
 
-  if (!currentUser) return;
+  if (!currentUser || !currentProfile) {
+    alert("প্রথমে লগইন করুন।");
+    return;
+  }
 
   try {
     const organizationId =
-      $("membershipOrganizationId").value.trim();
+      $("membershipOrganizationId")?.value.trim() || "";
+
+    if (!organizationId) {
+      alert("সংগঠনের আইডি দিন।");
+      return;
+    }
 
     await addDoc(collection(db, "membershipRequests"), {
       uid: currentUser.uid,
       organizationId,
-      name: currentProfile.name,
+      name: currentProfile.name || "",
       email: currentUser.email || "",
       status: "pending",
       createdAt: serverTimestamp()
@@ -431,15 +567,21 @@ $("membershipForm").addEventListener("submit", async event => {
     event.target.reset();
 
   } catch (error) {
+    console.error(error);
     alert("আবেদন জমা হয়নি: " + error.message);
   }
 });
 
+// ========================================
 // MY APPLICATIONS
+// ========================================
+
 async function loadApplications() {
   if (!currentUser) return;
 
   const container = $("myApplications");
+  if (!container) return;
+
   container.textContent = "লোড হচ্ছে...";
 
   try {
@@ -472,25 +614,32 @@ async function loadApplications() {
       });
     }
 
-    container.innerHTML = html ||
-      "আপনার কোনো আবেদন পাওয়া যায়নি।";
+    container.innerHTML =
+      html || "আপনার কোনো আবেদন পাওয়া যায়নি।";
 
   } catch (error) {
+    console.error(error);
     container.textContent =
       "আবেদন লোড করা যায়নি: " + error.message;
   }
 }
 
+// ========================================
 // NOTICES
+// ========================================
+
 async function loadNotices() {
   const container = $("noticeList");
+  if (!container) return;
+
   container.textContent = "লোড হচ্ছে...";
 
   try {
     const snapshot = await getDocs(collection(db, "notices"));
 
     if (snapshot.empty) {
-      container.textContent = "এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";
+      container.textContent =
+        "এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";
       return;
     }
 
@@ -506,8 +655,8 @@ async function loadNotices() {
     }).join("");
 
   } catch (error) {
+    console.error(error);
     container.textContent =
       "নোটিশ লোড করা যায়নি: " + error.message;
   }
-    }
-  
+}
