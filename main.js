@@ -295,50 +295,35 @@ bind("registerForm", "submit", async event => {
 // PROFILE READER
 // ========================================
 
+
 async function readSuperAdminProfile(user) {
-  const possiblePaths = [
-    doc(db, "user", "users"),
-    doc(db, "user", user.uid)
-  ];
+  const profileRef = doc(db, "user", user.uid);
 
-  let lastError = null;
+  const snapshot = await getDoc(profileRef);
 
-  for (const profileRef of possiblePaths) {
-    try {
-      const snapshot = await getDoc(profileRef);
+  console.log(
+    "SUPER ADMIN PROFILE CHECK:",
+    profileRef.path,
+    snapshot.exists()
+  );
 
-      console.log(
-        "SUPER ADMIN PROFILE CHECK:",
-        profileRef.path,
-        snapshot.exists()
-      );
-
-      if (!snapshot.exists()) continue;
-
-      const profile = snapshot.data();
-
-      if (
-        profile.role === "superAdmin" &&
-        profile.status === "active" &&
-        profile.email?.toLowerCase() === SUPER_ADMIN_EMAIL
-      ) {
-        return profile;
-      }
-
-    } catch (error) {
-      console.error(
-        "SUPER ADMIN PROFILE READ ERROR:",
-        profileRef.path,
-        error
-      );
-      lastError = error;
-    }
+  if (!snapshot.exists()) {
+    throw new Error("Super Admin profile পাওয়া যায়নি।");
   }
 
-  if (lastError) throw lastError;
+  const profile = snapshot.data();
 
-  return null;
+  if (
+    profile.role !== "superAdmin" ||
+    profile.status !== "active" ||
+    profile.email?.toLowerCase() !== SUPER_ADMIN_EMAIL
+  ) {
+    throw new Error("Super Admin তথ্য সঠিক নয়।");
+  }
+
+  return profile;
 }
+
 
 // ========================================
 // AUTH STATE AND ACCOUNT APPROVAL
