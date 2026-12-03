@@ -28,6 +28,9 @@ let currentUser = null;
 let currentProfile = null;
 let registrationInProgress = false;
 let authReady = false;
+let authNoticeAfterSignOut = "";
+
+const SUPER_ADMIN_EMAIL = "manobikbd.network@gmail.com";
 
 const $ = id => document.getElementById(id);
 
@@ -138,8 +141,6 @@ function showPage(pageId) {
   if (serviceSection) serviceSection.hidden = true;
   if (dashboardHeader) dashboardHeader.hidden = true;
 
-  // Membership form organizations section-এর মধ্যে থাকলে
-  // organizations section-এ নিয়ে যাবে।
   const actualPageId =
     pageId === "membership" && !$("membership")
       ? "organizations"
@@ -224,7 +225,7 @@ bind("loginForm", "submit", async event => {
     await signInWithEmailAndPassword(auth, email, password);
 
   } catch (error) {
-    console.error(error);
+    console.error("LOGIN ERROR:", error);
     showMessage("লগইন ব্যর্থ: " + error.message);
   }
 });
@@ -277,12 +278,10 @@ bind("registerForm", "submit", async event => {
 
   } catch (error) {
     registrationInProgress = false;
-    console.error(error);
+    console.error("REGISTRATION ERROR:", error);
 
     showMessage("রেজিস্ট্রেশন ব্যর্থ: " + error.message);
 
-    // Auth account তৈরি হলেও Firestore profile না তৈরি হলে
-    // ব্যবহারকারীকে লগইন অবস্থায় রাখা হবে না।
     if (auth.currentUser) {
       try {
         await signOut(auth);
@@ -297,7 +296,6 @@ bind("registerForm", "submit", async event => {
 // AUTH STATE AND ACCOUNT APPROVAL
 // ========================================
 
-
 onAuthStateChanged(auth, async user => {
   if (registrationInProgress) return;
 
@@ -311,18 +309,39 @@ onAuthStateChanged(auth, async user => {
     if ($("dashboardSection")) $("dashboardSection").hidden = true;
 
     showAuthChoice();
+
+    if (authNoticeAfterSignOut) {
+      const message = authNoticeAfterSignOut;
+      authNoticeAfterSignOut = "";
+      showMessage(message);
+    }
+
     return;
   }
 
   try {
     console.log("STEP 1: Auth user found", user.uid);
 
-    const snapshot = await getDoc(doc(db, "user", "users"));
+    const userEmail = (user.email || "").toLowerCase();
+
+    const isSuperAdmin = userEmail === SUPER_ADMIN_EMAIL;
+
+    // Super Admin: user/users
+    // সাধারণ সদস্য: users/{uid}
+    const profileRef = isSuperAdmin
+      ? doc(db, "user", "users")
+      : doc(db, "users", user.uid);
+
+    const snapshot = await getDoc(profileRef);
 
     console.log("STEP 2: Profile read", snapshot.exists());
 
     if (!snapshot.exists()) {
-      showMessage("Super Admin প্রোফাইল পাওয়া যায়নি।");
+      authNoticeAfterSignOut = isSuperAdmin
+        ? "Super Admin প্রোফাইল পাওয়া যায়নি।"
+        : "আপনার প্রোফাইল পাওয়া যায়নি।";
+
+      await signOut(auth);
       return;
     }
 
@@ -330,8 +349,31 @@ onAuthStateChanged(auth, async user => {
 
     console.log("STEP 3: Profile data", profile);
 
+    // Super Admin পরিচয় যাচাই
+    if (isSuperAdmin && profile.role !== "superAdmin") {
+      authNoticeAfterSignOut =
+        "Super Admin পরিচয় যাচাই করা যায়নি।";
+
+      await signOut(auth);
+      return;
+    }
+
+    // সাধারণ সদস্যের ভূমিকা যাচাই
+    if (!isSuperAdmin && profile.role !== "member") {
+      authNoticeAfterSignOut =
+        "আপনার অ্যাকাউন্টের ভূমিকা সঠিক নয়।";
+
+      await signOut(auth);
+      return;
+    }
+
+    // অ্যাকাউন্ট Active না হলে প্রবেশ বন্ধ
     if (profile.status !== "active") {
-      showMessage("অ্যাকাউন্ট Active নয়।");
+      authNoticeAfterSignOut = isSuperAdmin
+        ? "Super Admin অ্যাকাউন্ট Active নয়।"
+        : "আপনার অ্যাকাউন্ট এখনো অনুমোদিত হয়নি।";
+
+      await signOut(auth);
       return;
     }
 
@@ -339,15 +381,32 @@ onAuthStateChanged(auth, async user => {
     currentProfile = profile;
 
     console.log("STEP 4: Opening dashboard");
+
     showDashboard();
 
   } catch (error) {
     console.error("LOGIN ERROR:", error);
-    showMessage("অ্যাকাউন্ট তথ্য লোড করা যায়নি: " + error.message);
+
+    currentUser = null;
+    currentProfile = null;
+
+    authNoticeAfterSignOut =
+      "অ্যাকাউন্ট তথ্য লোড করা যায়নি: " + error.message;
+
+    if (auth.currentUser) {
+      try {
+        await signOut(auth);
+      } catch (signOutError) {
+        console.error("SIGN OUT ERROR:", signOutError);
+        showMessage(authNoticeAfterSignOut);
+        authNoticeAfterSignOut = "";
+      }
+    } else {
+      showMessage(authNoticeAfterSignOut);
+      authNoticeAfterSignOut = "";
+    }
   }
 });
-
-    
 
 // ========================================
 // LOGOUT
@@ -407,7 +466,6 @@ bind("bloodDonorForm", "submit", async event => {
     }, { merge: true });
 
     alert("রক্তদাতা নিবন্ধনের তথ্য জমা হয়েছে।");
-
     event.target.reset();
 
   } catch (error) {
@@ -662,4 +720,5 @@ async function loadNotices() {
     container.textContent =
       "নোটিশ লোড করা যায়নি: " + error.message;
   }
-}
+      }
+    
