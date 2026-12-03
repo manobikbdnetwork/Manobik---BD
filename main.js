@@ -297,6 +297,7 @@ bind("registerForm", "submit", async event => {
 // AUTH STATE AND ACCOUNT APPROVAL
 // ========================================
 
+
 onAuthStateChanged(auth, async user => {
   if (registrationInProgress) return;
 
@@ -314,40 +315,39 @@ onAuthStateChanged(auth, async user => {
   }
 
   try {
+    console.log("STEP 1: Auth user found", user.uid);
+
     const snapshot = await getDoc(doc(db, "user", "users"));
 
+    console.log("STEP 2: Profile read", snapshot.exists());
+
     if (!snapshot.exists()) {
-      await signOut(auth);
-      showMessage(
-  "প্রোফাইল পাওয়া যায়নি। UID: " + user.uid +
-  " | Project: " + db.app.options.projectId
-);
+      showMessage("Super Admin প্রোফাইল পাওয়া যায়নি।");
       return;
     }
 
     const profile = snapshot.data();
 
-    // Active status ছাড়া কোনো সাধারণ সদস্য প্রবেশ করতে পারবে না।
-    // Super Admin-এর ক্ষেত্রেও status active থাকতে হবে।
+    console.log("STEP 3: Profile data", profile);
+
     if (profile.status !== "active") {
-      await signOut(auth);
-      showMessage(
-        "আপনার অ্যাকাউন্ট এখনো অনুমোদিত নয়। অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।"
-      );
+      showMessage("অ্যাকাউন্ট Active নয়।");
       return;
     }
 
     currentUser = user;
     currentProfile = profile;
 
+    console.log("STEP 4: Opening dashboard");
     showDashboard();
 
   } catch (error) {
-    console.error(error);
-
+    console.error("LOGIN ERROR:", error);
     showMessage("অ্যাকাউন্ট তথ্য লোড করা যায়নি: " + error.message);
   }
 });
+
+    
 
 // ========================================
 // LOGOUT
