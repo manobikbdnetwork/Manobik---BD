@@ -83,13 +83,13 @@ button {
 
 .container {
   width: min(100% - 28px, 1100px);
-  margin: 28px auto;
-  min-height: 65vh;
+  margin: 22px auto;
+  min-height: unset;
 }
 
 .auth-section {
   max-width: 480px;
-  margin: 45px auto;
+  margin: 28px auto;
   padding: 30px 24px;
   background: var(--white);
   border-radius: 20px;
@@ -329,8 +329,8 @@ textarea {
 }
 
 .site-footer {
-  margin-top: 50px;
-  padding: 25px 15px;
+  margin-top: 25px;
+  padding: 22px 15px;
   background: var(--green-dark);
   color: white;
   text-align: center;
@@ -355,11 +355,11 @@ textarea {
 @media (max-width: 480px) {
   .container {
     width: calc(100% - 20px);
-    margin: 18px auto;
+    margin: 14px auto;
   }
 
   .auth-section {
-    margin: 25px auto;
+    margin: 18px auto;
     padding: 25px 17px;
   }
 
