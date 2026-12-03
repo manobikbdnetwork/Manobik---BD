@@ -308,7 +308,10 @@ async function readSuperAdminProfile(user) {
   );
 
   if (!snapshot.exists()) {
-    throw new Error("Super Admin profile পাওয়া যায়নি।");
+  throw new Error(
+    "Profile পাওয়া যায়নি | UID: " + user.uid +
+    " | Path: " + profileRef.path
+  );
   }
 
   const profile = snapshot.data();
