@@ -12,7 +12,6 @@ import {
   doc,
   setDoc,
   getDoc,
-  getDocFromServer,
   getDocs,
   collection,
   query,
@@ -296,29 +295,29 @@ bind("registerForm", "submit", async event => {
 // PROFILE READER
 // ========================================
 
-
 async function readSuperAdminProfile(user) {
-  const profileRef = doc(db, "MANOBIK-BD", user.uid);
-  
-  const snapshot = await getDocFromServer(profileRef);
-  console.log("PROJECT ID:", db.app.options.projectId);
-console.log("DATABASE:", db._databaseId);
-console.log("PROFILE PATH:", profileRef.path);
+  if (
+    user.uid !== SUPER_ADMIN_UID ||
+    (user.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL
+  ) {
+    throw new Error("Super Admin পরিচয় মেলেনি।");
+  }
 
-  console.log(
-    "SUPER ADMIN PROFILE CHECK:",
-    profileRef.path,
-    snapshot.exists()
-  );
+  const profileRef = doc(db, "MANOBIK-BD", SUPER_ADMIN_UID);
+
+  const snapshot = await getDoc(profileRef);
+
+  console.log("PROJECT ID:", db.app.options.projectId);
+  console.log("PROFILE PATH:", profileRef.path);
+  console.log("PROFILE EXISTS:", snapshot.exists());
 
   if (!snapshot.exists()) {
-  throw new Error(
-    "Profile পাওয়া যায়নি" +
-    " | UID: " + user.uid +
-    " | Path: " + profileRef.path +
-    " | Project: " + db.app.options.projectId +
-    " | Database: " + db._databaseId.database
-  );
+    throw new Error(
+      "Profile পাওয়া যায়নি" +
+      " | UID: " + user.uid +
+      " | Path: " + profileRef.path +
+      " | Project: " + db.app.options.projectId
+    );
   }
 
   const profile = snapshot.data();
@@ -326,14 +325,13 @@ console.log("PROFILE PATH:", profileRef.path);
   if (
     profile.role !== "superAdmin" ||
     profile.status !== "active" ||
-    profile.email?.toLowerCase() !== SUPER_ADMIN_EMAIL
+    (profile.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL
   ) {
     throw new Error("Super Admin তথ্য সঠিক নয়।");
   }
 
   return profile;
 }
-
 
 // ========================================
 // AUTH STATE AND ACCOUNT APPROVAL
@@ -378,14 +376,6 @@ onAuthStateChanged(auth, async user => {
       console.log("STEP 2: Checking Super Admin profile");
 
       profile = await readSuperAdminProfile(user);
-
-      if (!profile) {
-        authNoticeAfterSignOut =
-          "Super Admin প্রোফাইল পাওয়া যায়নি অথবা তথ্য মেলেনি।";
-
-        await signOut(auth);
-        return;
-      }
 
     } else {
       console.log("STEP 2: Checking member profile");
@@ -769,4 +759,3 @@ async function loadNotices() {
       "নোটিশ লোড করা যায়নি: " + error.message;
   }
 }
-  
