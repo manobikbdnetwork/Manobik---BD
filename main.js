@@ -354,6 +354,7 @@ onAuthStateChanged(auth, async user => {
 
   try {
     console.log("STEP 1: Auth user found", user.uid);
+    console.log("SUPER ADMIN EXPECTED UID:", SUPER_ADMIN_UID);
 
     const userEmail = (user.email || "").toLowerCase();
 
