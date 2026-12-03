@@ -4,21 +4,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#075b4b">
+
+  <meta name="theme-color" content="#042719">
   <meta name="description" content="মানবিক BD — মানবতায় ঐক্য, সেবায় অঙ্গীকার">
+
   <title>মানবিক BD</title>
+
+  <!-- Website design -->
   <link rel="stylesheet" href="./style.css">
+
+  <!-- Website logo and app icons -->
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+
 </head>
 
 <body>
 
+  <!-- HEADER -->
   <header class="site-header">
     <div class="brand">
-      <div class="brand-logo">মানবিক</div>
+
+      <img
+        src="/logo.png"
+        alt="মানবিক BD লোগো"
+        class="brand-logo"
+      >
+
       <div>
         <h1>মানবিক BD</h1>
         <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
       </div>
+
     </div>
   </header>
 
@@ -33,6 +51,7 @@
       </div>
 
       <div id="authChoice" class="auth-choice">
+
         <button type="button" id="showLoginBtn" class="primary-btn">
           লগইন
         </button>
@@ -40,10 +59,12 @@
         <button type="button" id="showRegisterBtn" class="secondary-btn">
           রেজিস্ট্রেশন
         </button>
+
       </div>
 
       <!-- LOGIN FORM -->
       <form id="loginForm" class="form-panel" hidden>
+
         <h2>লগইন করুন</h2>
 
         <label for="loginEmail">ইমেইল</label>
@@ -67,10 +88,12 @@
         <button type="button" id="backFromLogin" class="text-btn">
           ফিরে যান
         </button>
+
       </form>
 
       <!-- REGISTRATION FORM -->
       <form id="registerForm" class="form-panel" hidden>
+
         <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
 
         <label for="registerName">আপনার পূর্ণ নাম</label>
@@ -105,16 +128,18 @@
         <button type="button" id="backFromRegister" class="text-btn">
           ফিরে যান
         </button>
+
       </form>
 
       <p id="authMessage" class="message" aria-live="polite"></p>
-    </section>
 
+    </section>
 
     <!-- LOGGED IN DASHBOARD -->
     <section id="dashboardSection" hidden>
 
       <div class="dashboard-header">
+
         <div>
           <h2>আপনার ড্যাশবোর্ড</h2>
           <p id="welcomeUser">স্বাগতম</p>
@@ -123,10 +148,12 @@
         <button type="button" id="logoutBtn" class="logout-btn">
           লগআউট
         </button>
+
       </div>
 
       <!-- MAIN SERVICES -->
       <section class="service-section">
+
         <h2>আমাদের সেবাসমূহ</h2>
 
         <div class="service-grid">
@@ -182,12 +209,13 @@
         </div>
       </section>
 
-
       <!-- BLOOD DONOR REGISTRATION -->
       <section id="bloodRegister" class="content-panel" hidden>
+
         <h2>রক্তদাতা হিসেবে নিবন্ধন</h2>
 
         <form id="bloodDonorForm">
+
           <label for="donorBloodGroup">রক্তের গ্রুপ</label>
           <select id="donorBloodGroup" required>
             <option value="">নির্বাচন করুন</option>
@@ -216,15 +244,17 @@
           <button type="submit" class="primary-btn">
             রক্তদাতা হিসেবে আবেদন করুন
           </button>
+
         </form>
       </section>
 
-
       <!-- BLOOD DONOR SEARCH -->
       <section id="bloodSearch" class="content-panel" hidden>
+
         <h2>রক্তদাতা খুঁজুন</h2>
 
         <form id="bloodSearchForm">
+
           <label for="searchBloodGroup">রক্তের গ্রুপ</label>
           <select id="searchBloodGroup">
             <option value="">সব গ্রুপ</option>
@@ -242,17 +272,20 @@
           <input type="text" id="searchDistrict" placeholder="জেলার নাম">
 
           <button type="submit" class="primary-btn">খুঁজুন</button>
+
         </form>
 
         <div id="bloodDonorResults"></div>
-      </section>
 
+      </section>
 
       <!-- HUMANITARIAN HELP -->
       <section id="help" class="content-panel" hidden>
+
         <h2>মানবিক সহায়তার আবেদন</h2>
 
         <form id="helpRequestForm">
+
           <label for="helpName">আবেদনকারীর নাম</label>
           <input type="text" id="helpName" required>
 
@@ -277,15 +310,17 @@
           <button type="submit" class="primary-btn">
             আবেদন জমা দিন
           </button>
+
         </form>
       </section>
 
-
       <!-- ORGANIZATION -->
       <section id="organizations" class="content-panel" hidden>
+
         <h2>সংগঠন</h2>
 
         <form id="organizationForm">
+
           <label for="organizationName">সংগঠনের নাম</label>
           <input type="text" id="organizationName" required>
 
@@ -298,6 +333,7 @@
           <button type="submit" class="primary-btn">
             সংগঠন তৈরির আবেদন
           </button>
+
         </form>
 
         <hr>
@@ -305,41 +341,47 @@
         <h3>সংগঠনে যোগ দিন</h3>
 
         <form id="membershipForm">
+
           <label for="membershipOrganizationId">সংগঠনের আইডি</label>
           <input type="text" id="membershipOrganizationId" required>
 
           <button type="submit" class="primary-btn">
             সদস্য হওয়ার আবেদন
           </button>
+
         </form>
       </section>
 
-
       <!-- NOTICES -->
       <section id="notices" class="content-panel" hidden>
+
         <h2>নোটিশ ও কার্যক্রম</h2>
         <div id="noticeList">নোটিশ লোড হচ্ছে...</div>
-      </section>
 
+      </section>
 
       <!-- APPLICATIONS -->
       <section id="applications" class="content-panel" hidden>
+
         <h2>আমার আবেদনসমূহ</h2>
         <div id="myApplications">আবেদন লোড হচ্ছে...</div>
-      </section>
 
+      </section>
 
       <!-- PROFILE -->
       <section id="profile" class="content-panel" hidden>
+
         <h2>আমার প্রোফাইল</h2>
         <div id="profileDetails"></div>
-      </section>
 
+      </section>
 
       <!-- SUPER ADMIN -->
       <section id="adminSection" class="content-panel" hidden>
+
         <h2>সুপার অ্যাডমিন প্যানেল</h2>
         <div id="adminContent"></div>
+
       </section>
 
       <button type="button" id="backToDashboard" class="text-btn" hidden>
@@ -350,14 +392,18 @@
 
   </main>
 
+  <!-- FOOTER -->
   <footer class="site-footer">
+
     <p>মানবিক BD</p>
     <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
     <small>© 2026 মানবিক BD — সর্বস্বত্ব সংরক্ষিত</small>
+
   </footer>
 
+  <!-- MAIN JAVASCRIPT -->
   <script type="module" src="./main.js"></script>
 
 </body>
-              </html>
-            
+  </html>
+              
