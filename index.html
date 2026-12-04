@@ -4,275 +4,459 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta name="theme-color" content="#042719">
+  <meta name="theme-color" content="#075b45">
   <meta name="description" content="মানবিক BD — মানবতায় ঐক্য, সেবায় অঙ্গীকার">
-
   <title>মানবিক BD</title>
 
-  <link rel="stylesheet" href="./style.css?v=4">
-
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="shortcut icon" href="/favicon.png">
+  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
 </head>
 
 <body>
 
-  <header class="site-header">
-    <div class="brand">
-      <img src="/logo.png" alt="মানবিক BD লোগো" class="brand-logo">
-      <div>
-        <h1>মানবিক BD</h1>
-        <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
-      </div>
+<header class="site-header">
+  <div class="brand">
+    <img src="/logo.png" alt="মানবিক BD লোগো" class="brand-logo">
+    <div>
+      <h1>মানবিক BD</h1>
+      <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main class="container">
+<main class="container">
 
-    <section id="authSection" class="auth-section">
-      <div class="welcome">
-        <h2>স্বাগতম মানবিক BD-তে</h2>
-        <p>মানুষের পাশে দাঁড়াই, মানবতার বন্ধনে এক হই।</p>
+  <!-- AUTHENTICATION -->
+  <section id="authSection" class="auth-section">
+    <div class="welcome">
+      <h2>স্বাগতম মানবিক BD-তে</h2>
+      <p>মানুষের পাশে দাঁড়াই, মানবতার বন্ধনে এক হই।</p>
+    </div>
+
+    <div id="authChoice" class="auth-choice">
+      <button type="button" id="showLoginBtn" class="primary-btn">লগইন</button>
+      <button type="button" id="showRegisterBtn" class="secondary-btn">নতুন সদস্য নিবন্ধন</button>
+    </div>
+
+    <!-- LOGIN -->
+    <form id="loginForm" class="form-panel" hidden>
+      <h2>লগইন করুন</h2>
+
+      <label for="loginEmail">ইমেইল</label>
+      <input type="email" id="loginEmail" required>
+
+      <label for="loginPassword">পাসওয়ার্ড</label>
+      <input type="password" id="loginPassword" required>
+
+      <button type="submit" class="primary-btn">লগইন</button>
+      <button type="button" id="backFromLogin" class="text-btn">ফিরে যান</button>
+    </form>
+
+    <!-- MEMBER REGISTRATION -->
+    <form id="registerForm" class="form-panel" hidden>
+      <h2>নতুন সদস্য নিবন্ধন</h2>
+
+      <label for="registerName">পূর্ণ নাম</label>
+      <input type="text" id="registerName" required>
+
+      <label for="registerPhone">মোবাইল নম্বর</label>
+      <input type="tel" id="registerPhone" required>
+
+      <label for="registerEmail">ইমেইল</label>
+      <input type="email" id="registerEmail" required>
+
+      <label for="registerGender">লিঙ্গ</label>
+      <select id="registerGender" required>
+        <option value="">নির্বাচন করুন</option>
+        <option value="পুরুষ">পুরুষ</option>
+        <option value="নারী">নারী</option>
+        <option value="অন্যান্য">অন্যান্য</option>
+      </select>
+
+      <label for="registerBirthDate">জন্মতারিখ</label>
+      <input type="date" id="registerBirthDate">
+
+      <label for="registerDistrict">জেলা</label>
+      <input type="text" id="registerDistrict" required>
+
+      <label for="registerUpazila">উপজেলা</label>
+      <input type="text" id="registerUpazila" required>
+
+      <label for="registerAddress">সম্পূর্ণ ঠিকানা</label>
+      <textarea id="registerAddress" required></textarea>
+
+      <label for="registerPhoto">প্রোফাইল ছবি</label>
+      <input type="file" id="registerPhoto" accept="image/*">
+
+      <label for="registerPassword">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+      <input type="password" id="registerPassword" minlength="6" required>
+
+      <button type="submit" class="primary-btn">নিবন্ধন সম্পন্ন করুন</button>
+      <button type="button" id="backFromRegister" class="text-btn">ফিরে যান</button>
+    </form>
+
+    <p id="authMessage" class="message" aria-live="polite"></p>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboardSection" hidden>
+
+    <div class="dashboard-header">
+      <div>
+        <h2>আপনার ড্যাশবোর্ড</h2>
+        <p id="welcomeUser">স্বাগতম</p>
       </div>
+      <button type="button" id="logoutBtn" class="logout-btn">লগআউট</button>
+    </div>
 
-      <div id="authChoice" class="auth-choice">
-        <button type="button" id="showLoginBtn" class="primary-btn">লগইন</button>
-        <button type="button" id="showRegisterBtn" class="secondary-btn">রেজিস্ট্রেশন</button>
+    <!-- MEMBER SERVICE MENU -->
+    <section class="service-section" id="memberServiceSection">
+      <h2>আমাদের সেবাসমূহ</h2>
+
+      <div class="service-grid">
+
+        <button type="button" class="service-card" data-page="bloodSearch">
+          <span>🩸</span>
+          <strong>রক্তদাতা খুঁজুন</strong>
+          <small>প্রয়োজনীয় রক্তদাতা খুঁজে নিন</small>
+        </button>
+
+        <button type="button" class="service-card" data-page="bloodRegister">
+          <span>❤️</span>
+          <strong>রক্তদানে নিবন্ধন</strong>
+          <small>রক্তদাতা হিসেবে নিবন্ধন করুন</small>
+        </button>
+
+        <button type="button" class="service-card" data-page="help">
+          <span>🤝</span>
+          <strong>মানবিক সহায়তা</strong>
+          <small>সহায়তার আবেদন করুন</small>
+        </button>
+
+        <button type="button" class="service-card" data-page="organizations">
+          <span>🏢</span>
+          <strong>সংগঠন</strong>
+          <small>সংগঠন তৈরি বা খুঁজুন</small>
+        </button>
+
+        <button type="button" class="service-card" data-page="membership">
+          <span>👥</span>
+          <strong>সদস্য আবেদন</strong>
+          <small>সংগঠনে যোগ দিন</small>
+        </button>
+
+        <button type="button" class="service-card" data-page="notices">
+          <span>📢</span>
+          <strong>নোটিশ ও কার্যক্রম</strong>
+          <small>সর্বশেষ ঘোষণা</small>
+        </button>
+
+        <button type="button" class="service-card" data-page="applications">
+          <span>📋</span>
+          <strong>আমার আবেদন</strong>
+          <small>আবেদনের অবস্থা দেখুন</small>
+        </button>
+
+        <button type="button" class="service-card" data-page="profile">
+          <span>👤</span>
+          <strong>আমার প্রোফাইল</strong>
+          <small>নিজের তথ্য দেখুন</small>
+        </button>
+
       </div>
-
-      <form id="loginForm" class="form-panel" hidden>
-        <h2>লগইন করুন</h2>
-        <label for="loginEmail">ইমেইল</label>
-        <input type="email" id="loginEmail" placeholder="আপনার ইমেইল" required>
-
-        <label for="loginPassword">পাসওয়ার্ড</label>
-        <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড" required>
-
-        <button type="submit" class="primary-btn">লগইন</button>
-        <button type="button" id="backFromLogin" class="text-btn">ফিরে যান</button>
-      </form>
-
-      <form id="registerForm" class="form-panel" hidden>
-        <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
-        <label for="registerName">আপনার পূর্ণ নাম</label>
-        <input type="text" id="registerName" placeholder="পূর্ণ নাম লিখুন" required>
-
-        <label for="registerEmail">ইমেইল</label>
-        <input type="email" id="registerEmail" placeholder="আপনার ইমেইল" required>
-
-        <label for="registerPassword">পাসওয়ার্ড</label>
-        <input type="password" id="registerPassword" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" minlength="6" required>
-
-        <button type="submit" class="primary-btn">রেজিস্ট্রেশন সম্পন্ন করুন</button>
-        <button type="button" id="backFromRegister" class="text-btn">ফিরে যান</button>
-      </form>
-
-      <p id="authMessage" class="message" aria-live="polite"></p>
     </section>
 
-    <section id="dashboardSection" hidden>
+    <!-- BLOOD DONOR REGISTRATION -->
+    <section id="bloodRegister" class="content-panel" hidden>
+      <h2>রক্তদাতা হিসেবে নিবন্ধন</h2>
 
-      <div class="dashboard-header">
-        <div>
-          <h2>আপনার ড্যাশবোর্ড</h2>
-          <p id="welcomeUser">স্বাগতম</p>
-        </div>
-        <button type="button" id="logoutBtn" class="logout-btn">লগআউট</button>
-      </div>
+      <form id="bloodDonorForm">
 
-      <section class="service-section">
-        <h2>আমাদের সেবাসমূহ</h2>
+        <label for="donorPhoto">আপনার ছবি</label>
+        <input type="file" id="donorPhoto" accept="image/*" required>
 
-        <div class="service-grid">
-          <button type="button" class="service-card" data-page="bloodSearch">
-            <span>🩸</span>
-            <strong>রক্তদাতা খুঁজুন</strong>
-            <small>প্রয়োজনীয় রক্তদাতা খুঁজে নিন</small>
-          </button>
+        <label for="donorName">পূর্ণ নাম</label>
+        <input type="text" id="donorName" required>
 
-          <button type="button" class="service-card" data-page="bloodRegister">
-            <span>❤️</span>
-            <strong>রক্তদানে রেজিস্টার করুন</strong>
-            <small>রক্তদাতা হিসেবে নিবন্ধন করুন</small>
-          </button>
+        <label for="donorBloodGroup">রক্তের গ্রুপ</label>
+        <select id="donorBloodGroup" required>
+          <option value="">নির্বাচন করুন</option>
+          <option>A+</option>
+          <option>A-</option>
+          <option>B+</option>
+          <option>B-</option>
+          <option>O+</option>
+          <option>O-</option>
+          <option>AB+</option>
+          <option>AB-</option>
+        </select>
 
-          <button type="button" class="service-card" data-page="help">
-            <span>🤝</span>
-            <strong>মানবিক সহায়তা</strong>
-            <small>সহায়তার আবেদন করুন</small>
-          </button>
+        <label for="donorPhone">মোবাইল নম্বর</label>
+        <input type="tel" id="donorPhone" required>
 
-          <button type="button" class="service-card" data-page="organizations">
-            <span>🏢</span>
-            <strong>সংগঠন</strong>
-            <small>সংগঠন তৈরি বা খুঁজুন</small>
-          </button>
+        <label for="donorDistrict">জেলা</label>
+        <input type="text" id="donorDistrict" required>
 
-          <button type="button" class="service-card" data-page="membership">
-            <span>👥</span>
-            <strong>সদস্য</strong>
-            <small>সংগঠনের সদস্য হওয়ার আবেদন</small>
-          </button>
+        <label for="donorUpazila">উপজেলা</label>
+        <input type="text" id="donorUpazila" required>
 
-          <button type="button" class="service-card" data-page="notices">
-            <span>📢</span>
-            <strong>নোটিশ ও কার্যক্রম</strong>
-            <small>সর্বশেষ ঘোষণা ও কার্যক্রম</small>
-          </button>
+        <label for="donorAddress">সম্পূর্ণ ঠিকানা</label>
+        <textarea id="donorAddress" required></textarea>
 
-          <button type="button" class="service-card" data-page="applications">
-            <span>📋</span>
-            <strong>আমার আবেদন</strong>
-            <small>আবেদনের অবস্থা দেখুন</small>
-          </button>
+        <label for="donorLastDonation">সর্বশেষ রক্তদানের তারিখ</label>
+        <input type="date" id="donorLastDonation">
 
-          <button type="button" class="service-card" data-page="profile">
-            <span>👤</span>
-            <strong>আমার প্রোফাইল</strong>
-            <small>নিজের তথ্য দেখুন</small>
-          </button>
-        </div>
-      </section>
+        <label class="check-label">
+          <input type="checkbox" id="donorConsent" required>
+          প্রয়োজনে রক্তদানের জন্য আমার সঙ্গে যোগাযোগ করা যাবে।
+        </label>
 
-      <section id="bloodRegister" class="content-panel" hidden>
-        <h2>রক্তদাতা হিসেবে নিবন্ধন</h2>
-        <form id="bloodDonorForm">
-          <label for="donorBloodGroup">রক্তের গ্রুপ</label>
-          <select id="donorBloodGroup" required>
-            <option value="">নির্বাচন করুন</option>
-            <option>A+</option><option>A-</option>
-            <option>B+</option><option>B-</option>
-            <option>O+</option><option>O-</option>
-            <option>AB+</option><option>AB-</option>
-          </select>
-
-          <label for="donorPhone">মোবাইল নম্বর</label>
-          <input type="tel" id="donorPhone" required>
-
-          <label for="donorDistrict">জেলা</label>
-          <input type="text" id="donorDistrict" required>
-
-          <label for="donorUpazila">উপজেলা</label>
-          <input type="text" id="donorUpazila" required>
-
-          <label for="donorLastDonation">সর্বশেষ রক্তদানের তারিখ</label>
-          <input type="date" id="donorLastDonation">
-
-          <button type="submit" class="primary-btn">রক্তদাতা হিসেবে আবেদন করুন</button>
-        </form>
-      </section>
-
-      <section id="bloodSearch" class="content-panel" hidden>
-        <h2>রক্তদাতা খুঁজুন</h2>
-        <form id="bloodSearchForm">
-          <label for="searchBloodGroup">রক্তের গ্রুপ</label>
-          <select id="searchBloodGroup">
-            <option value="">সব গ্রুপ</option>
-            <option>A+</option><option>A-</option>
-            <option>B+</option><option>B-</option>
-            <option>O+</option><option>O-</option>
-            <option>AB+</option><option>AB-</option>
-          </select>
-
-          <label for="searchDistrict">জেলা</label>
-          <input type="text" id="searchDistrict" placeholder="জেলার নাম">
-
-          <button type="submit" class="primary-btn">খুঁজুন</button>
-        </form>
-        <div id="bloodDonorResults"></div>
-      </section>
-
-      <section id="help" class="content-panel" hidden>
-        <h2>মানবিক সহায়তার আবেদন</h2>
-        <form id="helpRequestForm">
-          <label for="helpName">আবেদনকারীর নাম</label>
-          <input type="text" id="helpName" required>
-
-          <label for="helpPhone">মোবাইল নম্বর</label>
-          <input type="tel" id="helpPhone" required>
-
-          <label for="helpType">সহায়তার ধরন</label>
-          <select id="helpType" required>
-            <option value="">নির্বাচন করুন</option>
-            <option value="medical">চিকিৎসা সহায়তা</option>
-            <option value="food">খাদ্য সহায়তা</option>
-            <option value="education">শিক্ষা সহায়তা</option>
-            <option value="other">অন্যান্য</option>
-          </select>
-
-          <label for="helpAddress">ঠিকানা</label>
-          <textarea id="helpAddress" required></textarea>
-
-          <label for="helpDetails">আবেদনের বিস্তারিত</label>
-          <textarea id="helpDetails" required></textarea>
-
-          <button type="submit" class="primary-btn">আবেদন জমা দিন</button>
-        </form>
-      </section>
-
-      <section id="organizations" class="content-panel" hidden>
-        <h2>সংগঠন</h2>
-        <form id="organizationForm">
-          <label for="organizationName">সংগঠনের নাম</label>
-          <input type="text" id="organizationName" required>
-
-          <label for="organizationAddress">সংগঠনের ঠিকানা</label>
-          <textarea id="organizationAddress" required></textarea>
-
-          <label for="organizationDescription">সংগঠনের পরিচিতি</label>
-          <textarea id="organizationDescription"></textarea>
-
-          <button type="submit" class="primary-btn">সংগঠন তৈরির আবেদন</button>
-        </form>
-
-        <hr>
-
-        <h3>সংগঠনে যোগ দিন</h3>
-        <form id="membershipForm">
-          <label for="membershipOrganizationId">সংগঠনের আইডি</label>
-          <input type="text" id="membershipOrganizationId" required>
-          <button type="submit" class="primary-btn">সদস্য হওয়ার আবেদন</button>
-        </form>
-      </section>
-
-      <section id="notices" class="content-panel" hidden>
-        <h2>নোটিশ ও কার্যক্রম</h2>
-        <div id="noticeList">নোটিশ লোড হচ্ছে...</div>
-      </section>
-
-      <section id="applications" class="content-panel" hidden>
-        <h2>আমার আবেদনসমূহ</h2>
-        <div id="myApplications">আবেদন লোড হচ্ছে...</div>
-      </section>
-
-      <section id="profile" class="content-panel" hidden>
-        <h2>আমার প্রোফাইল</h2>
-        <div id="profileDetails"></div>
-      </section>
-
-      <section id="adminSection" class="content-panel" hidden>
-        <h2>সুপার অ্যাডমিন প্যানেল</h2>
-        <div id="adminContent"></div>
-      </section>
-
-      <button type="button" id="backToDashboard" class="text-btn" hidden>
-        ড্যাশবোর্ডে ফিরে যান
-      </button>
+        <button type="submit" class="primary-btn">রক্তদাতা নিবন্ধন জমা দিন</button>
+      </form>
     </section>
 
-  </main>
+    <!-- BLOOD SEARCH -->
+    <section id="bloodSearch" class="content-panel" hidden>
+      <h2>রক্তদাতা খুঁজুন</h2>
 
-  <footer class="site-footer">
-    <p>মানবিক BD</p>
-    <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
-    <small>© 2026 মানবিক BD — সর্বস্বত্ব সংরক্ষিত</small>
-  </footer>
+      <form id="bloodSearchForm">
+        <label for="searchBloodGroup">রক্তের গ্রুপ</label>
+        <select id="searchBloodGroup">
+          <option value="">সব গ্রুপ</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option>
+          <option>AB+</option><option>AB-</option>
+        </select>
 
-  <script type="module" src="./main.js"></script>
+        <label for="searchDistrict">জেলা</label>
+        <input type="text" id="searchDistrict">
+
+        <label for="searchUpazila">উপজেলা</label>
+        <input type="text" id="searchUpazila">
+
+        <button type="submit" class="primary-btn">রক্তদাতা খুঁজুন</button>
+      </form>
+
+      <div id="bloodDonorResults"></div>
+    </section>
+
+    <!-- HUMANITARIAN HELP -->
+    <section id="help" class="content-panel" hidden>
+      <h2>মানবিক সহায়তার আবেদন</h2>
+
+      <form id="helpRequestForm">
+
+        <label for="helpName">আবেদনকারীর পূর্ণ নাম</label>
+        <input type="text" id="helpName" required>
+
+        <label for="helpPhone">মোবাইল নম্বর</label>
+        <input type="tel" id="helpPhone" required>
+
+        <label for="helpEmail">ইমেইল</label>
+        <input type="email" id="helpEmail">
+
+        <label for="helpType">সহায়তার ধরন</label>
+        <select id="helpType" required>
+          <option value="">নির্বাচন করুন</option>
+          <option value="medical">চিকিৎসা সহায়তা</option>
+          <option value="food">খাদ্য সহায়তা</option>
+          <option value="education">শিক্ষা সহায়তা</option>
+          <option value="financial">আর্থিক সহায়তা</option>
+          <option value="emergency">জরুরি সহায়তা</option>
+          <option value="other">অন্যান্য</option>
+        </select>
+
+        <label for="helpDistrict">জেলা</label>
+        <input type="text" id="helpDistrict" required>
+
+        <label for="helpUpazila">উপজেলা</label>
+        <input type="text" id="helpUpazila" required>
+
+        <label for="helpAddress">সম্পূর্ণ ঠিকানা</label>
+        <textarea id="helpAddress" required></textarea>
+
+        <label for="helpPhoto">প্রমাণপত্র বা ছবি</label>
+        <input type="file" id="helpPhoto" accept="image/*">
+
+        <label for="helpDetails">আবেদনের বিস্তারিত</label>
+        <textarea id="helpDetails" required></textarea>
+
+        <button type="submit" class="primary-btn">সহায়তার আবেদন জমা দিন</button>
+      </form>
+    </section>
+
+    <!-- ORGANIZATIONS -->
+    <section id="organizations" class="content-panel" hidden>
+      <h2>সংগঠন তৈরি করার আবেদন</h2>
+
+      <form id="organizationForm">
+        <label for="organizationName">সংগঠনের নাম</label>
+        <input type="text" id="organizationName" required>
+
+        <label for="organizationAddress">সংগঠনের ঠিকানা</label>
+        <textarea id="organizationAddress" required></textarea>
+
+        <label for="organizationDescription">সংগঠনের পরিচিতি</label>
+        <textarea id="organizationDescription"></textarea>
+
+        <button type="submit" class="primary-btn">সংগঠন তৈরির আবেদন</button>
+      </form>
+
+      <hr>
+
+      <h3>সংগঠনে যোগ দিন</h3>
+
+      <form id="membershipForm">
+        <label for="membershipOrganizationId">সংগঠনের আইডি</label>
+        <input type="text" id="membershipOrganizationId" required>
+        <button type="submit" class="primary-btn">সদস্য হওয়ার আবেদন</button>
+      </form>
+    </section>
+
+    <!-- NOTICES -->
+    <section id="notices" class="content-panel" hidden>
+      <h2>নোটিশ ও কার্যক্রম</h2>
+      <div id="noticeList">নোটিশ লোড হচ্ছে...</div>
+    </section>
+
+    <!-- MY APPLICATIONS -->
+    <section id="applications" class="content-panel" hidden>
+      <h2>আমার আবেদনসমূহ</h2>
+      <div id="myApplications">আবেদন লোড হচ্ছে...</div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="content-panel" hidden>
+      <h2>আমার প্রোফাইল</h2>
+      <div id="profileDetails"></div>
+    </section>
+
+    <!-- SUPER ADMIN DASHBOARD -->
+    <section id="adminSection" class="admin-panel" hidden>
+
+      <div class="admin-heading">
+        <h2>Super Admin Dashboard</h2>
+        <p>মানবিক BD প্রশাসনিক নিয়ন্ত্রণ</p>
+      </div>
+
+      <!-- STATISTICS -->
+      <div class="admin-stats">
+
+        <div class="stat-card">
+          <span>👥</span>
+          <h3>মোট সদস্য</h3>
+          <strong id="adminTotalMembers">০</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>🩸</span>
+          <h3>রক্তদাতা</h3>
+          <strong id="adminTotalDonors">০</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>📋</span>
+          <h3>অপেক্ষমাণ আবেদন</h3>
+          <strong id="adminPendingApplications">০</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>❤️</span>
+          <h3>সহায়তার আবেদন</h3>
+          <strong id="adminTotalHelp">০</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>🏢</span>
+          <h3>সংগঠন</h3>
+          <strong id="adminTotalOrganizations">০</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>✅</span>
+          <h3>অনুমোদিত রক্তদাতা</h3>
+          <strong id="adminApprovedDonors">০</strong>
+        </div>
+
+      </div>
+
+      <!-- ADMIN TABS -->
+      <div class="admin-menu">
+        <button type="button" data-admin-page="adminOverview">সারসংক্ষেপ</button>
+        <button type="button" data-admin-page="adminMembers">সদস্য</button>
+        <button type="button" data-admin-page="adminDonors">রক্তদাতা</button>
+        <button type="button" data-admin-page="adminHelp">সহায়তার আবেদন</button>
+        <button type="button" data-admin-page="adminOrganizations">সংগঠন</button>
+        <button type="button" data-admin-page="adminMemberships">সদস্য আবেদন</button>
+        <button type="button" data-admin-page="adminNotices">নোটিশ</button>
+      </div>
+
+      <div id="adminOverview" class="admin-content">
+        <h3>প্রশাসনিক সারসংক্ষেপ</h3>
+        <div id="adminOverviewDetails">তথ্য লোড হচ্ছে...</div>
+      </div>
+
+      <div id="adminMembers" class="admin-content" hidden>
+        <h3>সদস্য ব্যবস্থাপনা</h3>
+        <div id="adminMemberList">সদস্যদের তথ্য লোড হচ্ছে...</div>
+      </div>
+
+      <div id="adminDonors" class="admin-content" hidden>
+        <h3>রক্তদাতা ব্যবস্থাপনা</h3>
+        <div id="adminDonorList">রক্তদাতাদের তথ্য লোড হচ্ছে...</div>
+      </div>
+
+      <div id="adminHelp" class="admin-content" hidden>
+        <h3>মানবিক সহায়তার আবেদন</h3>
+        <div id="adminHelpList">আবেদন লোড হচ্ছে...</div>
+      </div>
+
+      <div id="adminOrganizations" class="admin-content" hidden>
+        <h3>সংগঠন ব্যবস্থাপনা</h3>
+        <div id="adminOrganizationList">সংগঠনের তথ্য লোড হচ্ছে...</div>
+      </div>
+
+      <div id="adminMemberships" class="admin-content" hidden>
+        <h3>সদস্য হওয়ার আবেদন</h3>
+        <div id="adminMembershipList">আবেদন লোড হচ্ছে...</div>
+      </div>
+
+      <div id="adminNotices" class="admin-content" hidden>
+        <h3>নতুন নোটিশ প্রকাশ</h3>
+
+        <form id="noticeForm">
+          <label for="noticeTitle">নোটিশের শিরোনাম</label>
+          <input type="text" id="noticeTitle" required>
+
+          <label for="noticeMessage">নোটিশের বিস্তারিত</label>
+          <textarea id="noticeMessage" required></textarea>
+
+          <button type="submit" class="primary-btn">নোটিশ প্রকাশ করুন</button>
+        </form>
+
+        <div id="adminNoticeList"></div>
+      </div>
+
+    </section>
+
+    <button type="button" id="backToDashboard" class="text-btn" hidden>
+      ← ড্যাশবোর্ডে ফিরে যান
+    </button>
+
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>মানবিক BD</p>
+  <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
+  <small>© 2026 মানবিক BD — সর্বস্বত্ব সংরক্ষিত</small>
+</footer>
+
+<script type="module" src="./main.js"></script>
 
 </body>
   </html>
-  
+          
