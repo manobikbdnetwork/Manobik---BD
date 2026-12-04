@@ -722,6 +722,292 @@ async function loadNotices() {
   }
 }
 
+
+// ========================================
+// ADMIN DASHBOARD
+// ========================================
+
+async function adminGet(collectionName) {
+  if (!isSuperAdmin) throw new Error("অনুমতি নেই।");
+  return await getDocs(collection(db, collectionName));
+}
+
+async function loadAdminDashboard() {
+  if (!isSuperAdmin) return;
+
+  const overview = $("adminOverviewDetails");
+  if (overview) overview.textContent = "তথ্য লোড হচ্ছে...";
+
+  const results = await Promise.all([
+    "users",
+    "bloodDonors",
+    "helpRequests",
+    "organizationRequests",
+    "membershipRequests"
+  ].map(async name => {
+    try {
+      return { name, snapshot: await adminGet(name), error: null };
+    } catch (error) {
+      console.error(`ADMIN READ ERROR [${name}]:`, error);
+      return { name, snapshot: null, error };
+    }
+  }));
+
+  const byName = Object.fromEntries(
+    results.map(result => [result.name, result])
+  );
+
+  const members = byName.users.snapshot;
+  const donors = byName.bloodDonors.snapshot;
+  const helps = byName.helpRequests.snapshot;
+  const orgs = byName.organizationRequests.snapshot;
+  const memberships = byName.membershipRequests.snapshot;
+
+  const memberDocs = members?.docs || [];
+  const donorDocs = donors?.docs || [];
+  const helpDocs = helps?.docs || [];
+  const orgDocs = orgs?.docs || [];
+  const membershipDocs = memberships?.docs || [];
+
+  const memberData = memberDocs.map(d => d.data());
+  const donorData = donorDocs.map(d => d.data());
+  const helpData = helpDocs.map(d => d.data());
+
+  const activeMembers = memberData.filter(d =>
+    d.role === "member" && d.status === "active"
+  );
+
+  const pendingMembers = memberData.filter(d =>
+    d.role === "member" && d.status === "pending"
+  );
+
+  const pendingDonors = donorData.filter(d => d.status === "pending");
+  const approvedDonors = donorData.filter(d => d.status === "approved");
+  const pendingHelps = helpData.filter(d => d.status === "pending");
+
+  const pendingOrgs = orgDocs.filter(
+    d => d.data().status === "pending"
+  );
+
+  const pendingMemberships = membershipDocs.filter(
+    d => d.data().status === "pending"
+  );
+
+  const totalPending =
+    pendingMembers.length +
+    pendingDonors.length +
+    pendingHelps.length +
+    pendingOrgs.length +
+    pendingMemberships.length;
+
+  setText("adminTotalMembers", bn(activeMembers.length));
+  setText("adminTotalDonors", bn(donorData.length));
+  setText("adminPendingApplications", bn(totalPending));
+  setText("adminTotalHelp", bn(helpData.length));
+  setText("adminTotalOrganizations", bn(orgDocs.length));
+  setText("adminApprovedDonors", bn(approvedDonors.length));
+
+  if (overview) {
+    const failedReads = results.filter(result => result.error);
+
+    const errorDetails = failedReads.length
+      ? `<div class="content-panel" style="border:1px solid #d97706;margin-top:12px">
+          <h3>কিছু তথ্য লোড করা যায়নি</h3>
+          ${failedReads.map(result => `
+            <p><b>${escapeHTML(result.name)}:</b> ${escapeHTML(result.error?.message || "অজানা সমস্যা")}</p>
+          `).join("")}
+          <p>Firestore Rules-এ Super Admin-এর read অনুমতি পরীক্ষা করতে হবে।</p>
+        </div>`
+      : "";
+
+    overview.innerHTML = `
+      <div class="content-panel">
+        <h3>অ্যাডমিন ড্যাশবোর্ড</h3>
+        <p>সক্রিয় সদস্য: <b>${bn(activeMembers.length)}</b></p>
+        <p>অপেক্ষমাণ সদস্য: <b>${members ? bn(pendingMembers.length) : "লোড হয়নি"}</b></p>
+        <p>মোট রক্তদাতা: <b>${donors ? bn(donorData.length) : "লোড হয়নি"}</b></p>
+        <p>অনুমোদিত রক্তদাতা: <b>${donors ? bn(approvedDonors.length) : "লোড হয়নি"}</b></p>
+        <p>অপেক্ষমাণ আবেদন: <b>${bn(totalPending)}</b></p>
+        <p>মানবিক সহায়তার আবেদন: <b>${helps ? bn(helpData.length) : "লোড হয়নি"}</b></p>
+        <p>সংগঠন তৈরির আবেদন: <b>${orgs ? bn(orgDocs.length) : "লোড হয়নি"}</p>
+        <p>সংগঠনের সদস্য আবেদন: <b>${memberships ? bn(membershipDocs.length) : "লোড হয়নি"}</p>
+      </div>
+      ${errorDetails}
+    `;
+  }
+
+  if (members) {
+    renderAdminList("adminMemberList", memberDocs, "users", d => `
+      <h3>${escapeHTML(d.name || "নাম নেই")}</h3>
+      <p>মোবাইল: ${escapeHTML(d.phone || "—")}</p>
+      <p>ইমেইল: ${escapeHTML(d.email || "—")}</p>
+      <p>জেলা: ${escapeHTML(d.district || "—")}</p>
+      <p>উপজেলা: ${escapeHTML(d.upazila || "—")}</p>
+      <p>ঠিকানা: ${escapeHTML(d.address || "—")}</p>
+      <p>অবস্থা: <b class="${statusClass(d.status)}">${escapeHTML(statusText(d.status))}</b></p>
+    `, d => d.role === "member");
+  } else {
+    setText("adminMemberList", "সদস্যের তথ্য পড়া যায়নি। Firestore Rules পরীক্ষা করুন।");
+  }
+
+  if (donors) {
+    renderAdminList("adminDonorList", donorDocs, "bloodDonors", d => `
+      ${d.photoData ? `<img class="donor-photo" src="${escapeHTML(d.photoData)}" alt="রক্তদাতার ছবি">` : ""}
+      <h3>${escapeHTML(d.name || "নাম নেই")}</h3>
+      <p>রক্তের গ্রুপ: <b>${escapeHTML(d.bloodGroup || "—")}</b></p>
+      <p>মোবাইল: ${escapeHTML(d.phone || "—")}</p>
+      <p>জেলা: ${escapeHTML(d.district || "—")}</p>
+      <p>উপজেলা: ${escapeHTML(d.upazila || "—")}</p>
+      <p>ঠিকানা: ${escapeHTML(d.address || "—")}</p>
+      <p>অবস্থা: <b class="${statusClass(d.status)}">${escapeHTML(statusText(d.status))}</b></p>
+    `);
+  } else {
+    setText("adminDonorList", "রক্তদাতার তথ্য পড়া যায়নি।");
+  }
+
+  if (helps) {
+    renderAdminList("adminHelpList", helpDocs, "helpRequests", d => `
+      <h3>${escapeHTML(d.name || "নাম নেই")}</h3>
+      <p>সহায়তার ধরন: ${escapeHTML(d.type || "—")}</p>
+      <p>মোবাইল: ${escapeHTML(d.phone || "—")}</p>
+      <p>ইমেইল: ${escapeHTML(d.email || "—")}</p>
+      <p>জেলা: ${escapeHTML(d.district || "—")}</p>
+      <p>উপজেলা: ${escapeHTML(d.upazila || "—")}</p>
+      <p>ঠিকানা: ${escapeHTML(d.address || "—")}</p>
+      <p>বিস্তারিত: ${escapeHTML(d.details || "—")}</p>
+      ${d.photoData ? `<img class="donor-photo" src="${escapeHTML(d.photoData)}" alt="আবেদনের ছবি">` : ""}
+      <p>অবস্থা: <b class="${statusClass(d.status)}">${escapeHTML(statusText(d.status))}</b></p>
+    `);
+  } else {
+    setText("adminHelpList", "সহায়তার আবেদন পড়া যায়নি।");
+  }
+
+  if (orgs) {
+    renderAdminList("adminOrganizationList", orgDocs, "organizationRequests", d => `
+      <h3>${escapeHTML(d.organizationName || "সংগঠনের নাম নেই")}</h3>
+      <p>ঠিকানা: ${escapeHTML(d.address || "—")}</p>
+      <p>বিবরণ: ${escapeHTML(d.description || "—")}</p>
+      <p>ফি: ${bn(d.fee || 199)} টাকা</p>
+      <p>আবেদনকারীর UID: ${escapeHTML(d.uid || "—")}</p>
+      <p>অবস্থা: <b class="${statusClass(d.status)}">${escapeHTML(statusText(d.status))}</b></p>
+    `);
+  } else {
+    setText("adminOrganizationList", "সংগঠনের আবেদন পড়া যায়নি।");
+  }
+
+  if (memberships) {
+    renderAdminList("adminMembershipList", membershipDocs, "membershipRequests", d => `
+      <h3>${escapeHTML(d.name || "নাম নেই")}</h3>
+      <p>সংগঠন ID: ${escapeHTML(d.organizationId || "—")}</p>
+      <p>মোবাইল: ${escapeHTML(d.phone || "—")}</p>
+      <p>ইমেইল: ${escapeHTML(d.email || "—")}</p>
+      <p>ঠিকানা: ${escapeHTML(d.address || "—")}</p>
+      <p>আবেদনকারীর UID: ${escapeHTML(d.uid || "—")}</p>
+      <p>অবস্থা: <b class="${statusClass(d.status)}">${escapeHTML(statusText(d.status))}</b></p>
+    `);
+  } else {
+    setText("adminMembershipList", "সংগঠনের সদস্য আবেদন পড়া যায়নি।");
+  }
+
+  await loadAdminNotices();
+}
+
+// ========================================
+// ADMIN LIST RENDER
+// ========================================
+
+function renderAdminList(boxId, documents, collectionName, content, filterFn = () => true) {
+  const box = $(boxId);
+  if (!box) return;
+
+  const items = documents.filter(item => filterFn(item.data()));
+
+  if (!items.length) {
+    box.textContent = "কোনো তথ্য পাওয়া যায়নি।";
+    return;
+  }
+
+  box.innerHTML = items.map(item => {
+    const d = item.data();
+    const canManage = ["pending", "active", "approved"].includes(d.status);
+
+    return `
+      <article class="content-panel admin-record">
+        ${content(d)}
+        <div class="admin-actions">
+          ${
+            canManage
+              ? `
+                <button type="button"
+                  data-admin-action="approve"
+                  data-collection="${escapeHTML(collectionName)}"
+                  data-id="${escapeHTML(item.id)}">
+                  অনুমোদন
+                </button>
+                <button type="button"
+                  data-admin-action="reject"
+                  data-collection="${escapeHTML(collectionName)}"
+                  data-id="${escapeHTML(item.id)}">
+                  বাতিল
+                </button>
+              `
+              : ""
+          }
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+// ========================================
+// ADMIN APPROVE / REJECT
+// ========================================
+
+bind("adminSection", "click", async event => {
+  const button = event.target.closest("[data-admin-action]");
+  if (!button || !isSuperAdmin) return;
+
+  const action = button.dataset.adminAction;
+  const collectionName = button.dataset.collection;
+  const id = button.dataset.id;
+
+  if (!["approve", "reject"].includes(action)) return;
+
+  const newStatus = action === "approve" ? "approved" : "rejected";
+
+  if (!confirm(
+    action === "approve"
+      ? "আপনি কি আবেদনটি অনুমোদন করতে চান?"
+      : "আপনি কি আবেদনটি বাতিল করতে চান?"
+  )) return;
+
+  button.disabled = true;
+
+  try {
+    const ref = doc(db, collectionName, id);
+
+    if (collectionName === "users") {
+      await updateDoc(ref, {
+        status: action === "approve" ? "active" : "rejected",
+        updatedAt: serverTimestamp()
+      });
+    } else {
+      await updateDoc(ref, {
+        status: newStatus,
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    alert(action === "approve" ? "অনুমোদন সফল হয়েছে।" : "আবেদন বাতিল হয়েছে।");
+    await loadAdminDashboard();
+
+  } catch (error) {
+    console.error("ADMIN ACTION ERROR:", error);
+    alert("কাজটি সম্পন্ন হয়নি: " + error.message);
+    button.disabled = false;
+  }
+});
+
 // ========================================
 // ADMIN TABS
 // ========================================
