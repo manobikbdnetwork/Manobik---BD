@@ -31,7 +31,8 @@ let authReady = false;
 let authNoticeAfterSignOut = "";
 
 const SUPER_ADMIN_EMAIL = "manobikbd.network@gmail.com";
-const SUPER_ADMIN_UID = "PbiLKB6nLrZ2i5Pa5KIent2T9y22";
+const SUPER_ADMIN_UID = "T5rALU563fepdwQyOlXjvk8NmNj1";
+const SUPER_ADMIN_PROFILE_DOC_ID = "PbiLKB6nLrZ2i5Pa5KIent2T9y22";
 
 const $ = id => document.getElementById(id);
 
@@ -295,29 +296,30 @@ bind("registerForm", "submit", async event => {
 // PROFILE READER - SUPER ADMIN
 // ========================================
 
-
 async function readSuperAdminProfile(user) {
-  const SUPER_ADMIN_UID = "PbiLKB6nLrZ2i5Pa5KIent2T9y22";
-  const SUPER_ADMIN_EMAIL = "manobikbd.network@gmail.com";
-
   if (!user || user.uid !== SUPER_ADMIN_UID) {
     throw new Error("অনুমোদিত Super Admin অ্যাকাউন্ট নয়");
   }
 
-  if ((user.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL) {
+  if (
+    (user.email || "").toLowerCase() !==
+    SUPER_ADMIN_EMAIL
+  ) {
     throw new Error("Super Admin ইমেইল মিলছে না");
   }
 
   const profileRef = doc(
     db,
     "MANOBIK-BD",
-    SUPER_ADMIN_UID
+    SUPER_ADMIN_PROFILE_DOC_ID
   );
 
   const profileSnap = await getDoc(profileRef);
 
   if (!profileSnap.exists()) {
-    throw new Error("MANOBIK-BD collection-এ Super Admin Profile পাওয়া যায়নি");
+    throw new Error(
+      "MANOBIK-BD collection-এ Super Admin Profile পাওয়া যায়নি"
+    );
   }
 
   const profile = profileSnap.data();
@@ -325,14 +327,14 @@ async function readSuperAdminProfile(user) {
   if (
     profile.role !== "superAdmin" ||
     profile.status !== "active" ||
-    (profile.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL
+    (profile.email || "").toLowerCase() !==
+    SUPER_ADMIN_EMAIL
   ) {
     throw new Error("Super Admin Profile-এর তথ্য সঠিক নয়");
   }
 
   return profile;
 }
-
 
 // ========================================
 // AUTH STATE AND ACCOUNT APPROVAL
