@@ -9,17 +9,16 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 import {
-  doc, setDoc, getDoc, getDocs, updateDoc,
+  doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc,
   collection, query, where, addDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 // ========================================
-// CONFIGURATION
+// CONFIG
 // ========================================
 
 const SUPER_ADMIN_EMAIL = "manobikbd.network@gmail.com";
 const SUPER_ADMIN_UID = "T5rALU563fepdwQyOlXjvk8NmNj1";
-const SUPER_ADMIN_PROFILE_DOC_ID = "PbiLKB6nLrZ2i5Pa5KIent2T9y22";
 
 let currentUser = null;
 let currentProfile = null;
@@ -28,16 +27,12 @@ let registrationInProgress = false;
 
 const $ = id => document.getElementById(id);
 
-function setText(id, value) {
-  const el = $(id);
-  if (el) el.textContent = value ?? "";
+function bind(id, event, callback) {
+  $(id)?.addEventListener(event, callback);
 }
 
-function message(text, error = true) {
-  const el = $("authMessage");
-  if (!el) return;
-  el.textContent = text;
-  el.style.color = error ? "#b42318" : "#087747";
+function setText(id, value) {
+  if ($(id)) $(id).textContent = value ?? "";
 }
 
 function escapeHTML(value) {
@@ -47,29 +42,31 @@ function escapeHTML(value) {
   })[c]);
 }
 
-function bind(id, event, callback) {
-  $(id)?.addEventListener(event, callback);
-}
-
-function bnNumber(value) {
+function bn(value) {
   return Number(value || 0).toLocaleString("bn-BD");
 }
 
 function statusText(status) {
-  const values = {
+  return ({
     pending: "অপেক্ষমাণ",
     approved: "অনুমোদিত",
     rejected: "বাতিল",
     active: "সক্রিয়",
     inactive: "নিষ্ক্রিয়"
-  };
-  return values[status] || status || "অজানা";
+  })[status] || status || "অজানা";
 }
 
 function statusClass(status) {
-  if (status === "approved" || status === "active") return "status-approved";
-  if (status === "rejected" || status === "inactive") return "status-rejected";
+  if (["approved", "active"].includes(status)) return "status-approved";
+  if (["rejected", "inactive"].includes(status)) return "status-rejected";
   return "status-pending";
+}
+
+function authMessage(text, error = true) {
+  const el = $("authMessage");
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = error ? "#b42318" : "#087747";
 }
 
 // ========================================
@@ -80,7 +77,7 @@ async function imageToDataURL(file) {
   if (!file) return "";
 
   if (!file.type.startsWith("image/")) {
-    throw new Error("শুধু ছবি নির্বাচন করুন।");
+    throw new Error("শুধু ছবির ফাইল নির্বাচন করুন।");
   }
 
   if (file.size > 10 * 1024 * 1024) {
@@ -97,26 +94,29 @@ async function imageToDataURL(file) {
       image.src = source;
     });
 
-    const maxSide = 700;
-    const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
-    const canvas = document.createElement("canvas");
+    const scale = Math.min(
+      1,
+      600 / Math.max(image.width, image.height)
+    );
 
+    const canvas = document.createElement("canvas");
     canvas.width = Math.round(image.width * scale);
     canvas.height = Math.round(image.height * scale);
 
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    canvas.getContext("2d").drawImage(
+      image, 0, 0, canvas.width, canvas.height
+    );
 
-    let quality = 0.72;
+    let quality = 0.65;
     let result = canvas.toDataURL("image/jpeg", quality);
 
-    while (result.length > 280000 && quality > 0.35) {
-      quality -= 0.08;
+    while (result.length > 240000 && quality > 0.30) {
+      quality -= 0.07;
       result = canvas.toDataURL("image/jpeg", quality);
     }
 
-    if (result.length > 300000) {
-      throw new Error("ছবিটি আরও ছোট করে আপলোড করুন।");
+    if (result.length > 280000) {
+      throw new Error("ছবিটি আরও ছোট করে নির্বাচন করুন।");
     }
 
     return result;
@@ -130,24 +130,24 @@ async function imageToDataURL(file) {
 // ========================================
 
 function showAuthChoice() {
-  if ($("authChoice")) $("authChoice").hidden = false;
-  if ($("loginForm")) $("loginForm").hidden = true;
-  if ($("registerForm")) $("registerForm").hidden = true;
-  message("");
+  $("authChoice") && ($("authChoice").hidden = false);
+  $("loginForm") && ($("loginForm").hidden = true);
+  $("registerForm") && ($("registerForm").hidden = true);
+  authMessage("");
 }
 
 function showLogin() {
-  if ($("authChoice")) $("authChoice").hidden = true;
-  if ($("loginForm")) $("loginForm").hidden = false;
-  if ($("registerForm")) $("registerForm").hidden = true;
-  message("");
+  $("authChoice") && ($("authChoice").hidden = true);
+  $("loginForm") && ($("loginForm").hidden = false);
+  $("registerForm") && ($("registerForm").hidden = true);
+  authMessage("");
 }
 
 function showRegister() {
-  if ($("authChoice")) $("authChoice").hidden = true;
-  if ($("loginForm")) $("loginForm").hidden = true;
-  if ($("registerForm")) $("registerForm").hidden = false;
-  message("");
+  $("authChoice") && ($("authChoice").hidden = true);
+  $("loginForm") && ($("loginForm").hidden = true);
+  $("registerForm") && ($("registerForm").hidden = false);
+  authMessage("");
 }
 
 bind("showLoginBtn", "click", showLogin);
@@ -156,7 +156,7 @@ bind("backFromLogin", "click", showAuthChoice);
 bind("backFromRegister", "click", showAuthChoice);
 
 // ========================================
-// PAGE NAVIGATION
+// NAVIGATION
 // ========================================
 
 const pageIds = [
@@ -169,6 +169,7 @@ function hideAllPages() {
   pageIds.forEach(id => {
     if ($(id)) $(id).hidden = true;
   });
+
   if ($("adminSection")) $("adminSection").hidden = true;
   if ($("backToDashboard")) $("backToDashboard").hidden = true;
 }
@@ -179,53 +180,44 @@ function showDashboard() {
 
   hideAllPages();
 
-  const admin = isSuperAdmin;
-
   if ($("memberServiceSection")) {
-    $("memberServiceSection").hidden = admin;
+    $("memberServiceSection").hidden = isSuperAdmin;
   }
 
-  document.querySelector(".dashboard-header")?.classList.toggle("admin-user", admin);
-
-  if ($("adminSection")) $("adminSection").hidden = !admin;
+  if ($("adminSection")) {
+    $("adminSection").hidden = !isSuperAdmin;
+  }
 
   setText(
     "welcomeUser",
-    admin
+    isSuperAdmin
       ? "স্বাগতম, Super Admin"
       : `স্বাগতম, ${currentProfile?.name || currentUser?.email || ""}`
   );
 
   loadProfile();
 
-  if (admin) {
-    loadAdminDashboard();
-    if ($("adminSection")) $("adminSection").hidden = false;
-  }
+  if (isSuperAdmin) loadAdminDashboard();
 }
 
-function showPage(pageId) {
+function showPage(id) {
   if (isSuperAdmin) return;
 
   hideAllPages();
 
-  const page = $(pageId);
-  if (page) {
-    page.hidden = false;
+  if ($(id)) {
+    $(id).hidden = false;
     if ($("backToDashboard")) $("backToDashboard").hidden = false;
   }
 
-  if (pageId === "applications") loadApplications();
-  if (pageId === "notices") loadNotices();
-
-  if (pageId === "profile") loadProfile();
-  if (pageId === "bloodSearch" && $("bloodDonorResults")) {
-    $("bloodDonorResults").innerHTML = "";
-  }
+  if (id === "applications") loadApplications();
+  if (id === "notices") loadNotices();
+  if (id === "profile") loadProfile();
 }
 
 function returnDashboard() {
   hideAllPages();
+
   if (isSuperAdmin) {
     if ($("adminSection")) $("adminSection").hidden = false;
   } else {
@@ -235,35 +227,31 @@ function returnDashboard() {
 
 document.querySelectorAll(".service-card").forEach(button => {
   button.addEventListener("click", () => {
-    const page = button.dataset.page;
-    if (page) showPage(page);
+    if (button.dataset.page) showPage(button.dataset.page);
   });
 });
 
 bind("backToDashboard", "click", returnDashboard);
 
 // ========================================
-// SUPER ADMIN PROFILE
+// SUPER ADMIN IDENTITY
 // ========================================
 
 async function readSuperAdminProfile(user) {
-  if (!user || user.uid !== SUPER_ADMIN_UID) {
-    throw new Error("অনুমোদিত Super Admin অ্যাকাউন্ট নয়");
+  if (
+    !user ||
+    user.uid !== SUPER_ADMIN_UID ||
+    (user.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL
+  ) {
+    throw new Error("অনুমোদিত Super Admin অ্যাকাউন্ট নয়।");
   }
 
-  if ((user.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL) {
-    throw new Error("Super Admin ইমেইল মিলছে না");
-  }
-
-  // Authentication UID এবং ইমেইল যাচাই করা হয়েছে।
-  // Admin-এর পরিচয় Firestore-এর সাধারণ সদস্য রেকর্ড থেকে নেওয়া হচ্ছে না।
   return {
     uid: user.uid,
     email: user.email,
     name: "Super Admin",
     role: "superAdmin",
-    status: "active",
-    profileDocumentId: SUPER_ADMIN_PROFILE_DOC_ID
+    status: "active"
   };
 }
 
@@ -280,13 +268,13 @@ bind("registerForm", "submit", async event => {
   const password = $("registerPassword")?.value || "";
 
   if (!name || !phone || !email || password.length < 6) {
-    message("সব প্রয়োজনীয় তথ্য দিন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+    authMessage("প্রয়োজনীয় সব তথ্য দিন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে।");
     return;
   }
 
   try {
     registrationInProgress = true;
-    message("নিবন্ধন হচ্ছে...", false);
+    authMessage("নিবন্ধন হচ্ছে...", false);
 
     const photo = await imageToDataURL($("registerPhoto")?.files?.[0]);
 
@@ -312,20 +300,20 @@ bind("registerForm", "submit", async event => {
       createdAt: serverTimestamp()
     });
 
-    registrationInProgress = false;
-    alert("নিবন্ধন সফল হয়েছে। অ্যাডমিন অনুমোদনের পর অ্যাকাউন্ট ব্যবহার করতে পারবেন।");
+    alert("নিবন্ধন সফল হয়েছে। অ্যাডমিন অনুমোদনের পর লগইন করতে পারবেন।");
     await signOut(auth);
 
   } catch (error) {
-    registrationInProgress = false;
-    console.error("REGISTRATION ERROR:", error);
-    message("নিবন্ধন ব্যর্থ: " + error.message);
+    console.error("Registration:", error);
+    authMessage("নিবন্ধন ব্যর্থ: " + error.message);
 
     if (auth.currentUser) {
       try { await signOut(auth); } catch (e) {
         console.error(e);
       }
     }
+  } finally {
+    registrationInProgress = false;
   }
 });
 
@@ -340,16 +328,16 @@ bind("loginForm", "submit", async event => {
   const password = $("loginPassword")?.value || "";
 
   if (!email || !password) {
-    message("ইমেইল ও পাসওয়ার্ড দিন।");
+    authMessage("ইমেইল ও পাসওয়ার্ড দিন।");
     return;
   }
 
   try {
-    message("লগইন হচ্ছে...", false);
+    authMessage("লগইন হচ্ছে...", false);
     await signInWithEmailAndPassword(auth, email, password);
   } catch (error) {
-    console.error("LOGIN ERROR:", error);
-    message("লগইন ব্যর্থ: " + error.message);
+    console.error(error);
+    authMessage("লগইন ব্যর্থ: " + error.message);
   }
 });
 
@@ -373,31 +361,29 @@ onAuthStateChanged(auth, async user => {
   }
 
   try {
-    const email = (user.email || "").toLowerCase();
-
     isSuperAdmin =
-      email === SUPER_ADMIN_EMAIL &&
-      user.uid === SUPER_ADMIN_UID;
+      user.uid === SUPER_ADMIN_UID &&
+      (user.email || "").toLowerCase() === SUPER_ADMIN_EMAIL;
 
     let profile;
 
     if (isSuperAdmin) {
       profile = await readSuperAdminProfile(user);
     } else {
-      const snapshot = await getDoc(doc(db, "users", user.uid));
+      const snap = await getDoc(doc(db, "users", user.uid));
 
-      if (!snapshot.exists()) {
+      if (!snap.exists()) {
         throw new Error("আপনার সদস্য প্রোফাইল পাওয়া যায়নি।");
       }
 
-      profile = snapshot.data();
+      profile = snap.data();
 
       if (profile.role !== "member") {
-        throw new Error("আপনার অ্যাকাউন্টের ভূমিকা সঠিক নয়।");
+        throw new Error("অ্যাকাউন্টের ভূমিকা সঠিক নয়।");
       }
 
       if (profile.status !== "active") {
-        throw new Error("আপনার অ্যাকাউন্ট এখনো অ্যাডমিন অনুমোদন করেননি।");
+        throw new Error("অ্যাডমিন এখনো আপনার অ্যাকাউন্ট অনুমোদন করেননি।");
       }
     }
 
@@ -406,7 +392,7 @@ onAuthStateChanged(auth, async user => {
     showDashboard();
 
   } catch (error) {
-    console.error("AUTH PROFILE ERROR:", error);
+    console.error("AUTH ERROR:", error);
 
     currentUser = null;
     currentProfile = null;
@@ -416,13 +402,10 @@ onAuthStateChanged(auth, async user => {
     if ($("authSection")) $("authSection").hidden = false;
 
     await signOut(auth);
-    message("অ্যাকাউন্ট তথ্য লোড করা যায়নি: " + error.message);
+    showAuthChoice();
+    authMessage("অ্যাকাউন্ট তথ্য লোড করা যায়নি: " + error.message);
   }
 });
-
-// ========================================
-// LOGOUT
-// ========================================
 
 bind("logoutBtn", "click", async () => {
   try {
@@ -433,16 +416,15 @@ bind("logoutBtn", "click", async () => {
 });
 
 // ========================================
-// MEMBER PROFILE
+// PROFILE
 // ========================================
 
 function loadProfile() {
   if (!currentUser || !currentProfile) return;
 
+  const p = currentProfile;
   const box = $("profileDetails");
   if (!box) return;
-
-  const p = currentProfile;
 
   box.innerHTML = `
     ${p.photoData ? `<img class="profile-photo" src="${p.photoData}" alt="প্রোফাইল ছবি">` : ""}
@@ -452,7 +434,7 @@ function loadProfile() {
     <p><b>জেলা:</b> ${escapeHTML(p.district || "—")}</p>
     <p><b>উপজেলা:</b> ${escapeHTML(p.upazila || "—")}</p>
     <p><b>ঠিকানা:</b> ${escapeHTML(p.address || "—")}</p>
-    <p><b>অ্যাকাউন্ট:</b> ${escapeHTML(statusText(p.status))}</p>
+    <p><b>অবস্থা:</b> ${escapeHTML(statusText(p.status))}</p>
   `;
 }
 
@@ -471,6 +453,11 @@ bind("bloodDonorForm", "submit", async event => {
   try {
     const photo = await imageToDataURL($("donorPhoto")?.files?.[0]);
 
+    if (!photo) {
+      alert("আপনার ছবি নির্বাচন করুন।");
+      return;
+    }
+
     await setDoc(doc(db, "bloodDonors", currentUser.uid), {
       uid: currentUser.uid,
       name: $("donorName")?.value.trim() || currentProfile.name || "",
@@ -487,7 +474,7 @@ bind("bloodDonorForm", "submit", async event => {
       updatedAt: serverTimestamp()
     });
 
-    alert("রক্তদাতা নিবন্ধনের আবেদন জমা হয়েছে। অনুমোদনের পর আপনার তথ্য অনুসন্ধানে দেখা যাবে।");
+    alert("রক্তদাতা নিবন্ধনের আবেদন জমা হয়েছে।");
     event.target.reset();
 
   } catch (error) {
@@ -509,18 +496,16 @@ bind("bloodSearchForm", "submit", async event => {
   box.textContent = "রক্তদাতা খোঁজা হচ্ছে...";
 
   try {
-    const q = query(
+    const snap = await getDocs(query(
       collection(db, "bloodDonors"),
       where("status", "==", "approved")
-    );
-
-    const snapshot = await getDocs(q);
+    ));
 
     const group = $("searchBloodGroup")?.value || "";
     const district = ($("searchDistrict")?.value || "").trim().toLowerCase();
     const upazila = ($("searchUpazila")?.value || "").trim().toLowerCase();
 
-    const donors = snapshot.docs.map(d => d.data()).filter(d =>
+    const donors = snap.docs.map(d => d.data()).filter(d =>
       (!group || d.bloodGroup === group) &&
       (!district || (d.district || "").toLowerCase().includes(district)) &&
       (!upazila || (d.upazila || "").toLowerCase().includes(upazila))
@@ -549,7 +534,7 @@ bind("bloodSearchForm", "submit", async event => {
 });
 
 // ========================================
-// HUMANITARIAN HELP REQUEST
+// HELP REQUEST
 // ========================================
 
 bind("helpRequestForm", "submit", async event => {
@@ -582,7 +567,6 @@ bind("helpRequestForm", "submit", async event => {
     event.target.reset();
 
   } catch (error) {
-    console.error(error);
     alert("আবেদন জমা হয়নি: " + error.message);
   }
 });
@@ -594,7 +578,10 @@ bind("helpRequestForm", "submit", async event => {
 bind("organizationForm", "submit", async event => {
   event.preventDefault();
 
-  if (!currentUser || isSuperAdmin) return alert("সদস্য অ্যাকাউন্ট থেকে আবেদন করুন।");
+  if (!currentUser || isSuperAdmin) {
+    alert("সদস্য অ্যাকাউন্ট থেকে আবেদন করুন।");
+    return;
+  }
 
   try {
     await addDoc(collection(db, "organizationRequests"), {
@@ -609,6 +596,7 @@ bind("organizationForm", "submit", async event => {
 
     alert("সংগঠন তৈরির আবেদন জমা হয়েছে।");
     event.target.reset();
+
   } catch (error) {
     alert("আবেদন জমা হয়নি: " + error.message);
   }
@@ -622,16 +610,14 @@ bind("membershipForm", "submit", async event => {
   event.preventDefault();
 
   if (!currentUser || !currentProfile || isSuperAdmin) {
-    return alert("সদস্য অ্যাকাউন্ট থেকে আবেদন করুন।");
+    alert("সদস্য অ্যাকাউন্ট থেকে আবেদন করুন।");
+    return;
   }
 
   try {
-    const organizationId = $("membershipOrganizationId")?.value.trim() || "";
-    if (!organizationId) return alert("সংগঠনের আইডি দিন।");
-
     await addDoc(collection(db, "membershipRequests"), {
       uid: currentUser.uid,
-      organizationId,
+      organizationId: $("membershipOrganizationId")?.value.trim() || "",
       name: currentProfile.name || "",
       email: currentUser.email || "",
       phone: currentProfile.phone || "",
@@ -642,6 +628,7 @@ bind("membershipForm", "submit", async event => {
 
     alert("সদস্য হওয়ার আবেদন জমা হয়েছে।");
     event.target.reset();
+
   } catch (error) {
     alert("আবেদন জমা হয়নি: " + error.message);
   }
@@ -670,24 +657,23 @@ async function loadApplications() {
     let html = "";
 
     for (const [name, title] of sources) {
-      const q = query(
+      const snap = await getDocs(query(
         collection(db, name),
         where("uid", "==", currentUser.uid)
-      );
-
-      const snap = await getDocs(q);
+      ));
 
       snap.forEach(item => {
-        const data = item.data();
+        const d = item.data();
+
         html += `
           <article class="content-panel application-card">
             <h3>${title}</h3>
-            <p>আবেদনের অবস্থা:
-              <strong class="${statusClass(data.status)}">
-                ${escapeHTML(statusText(data.status))}
+            <p>অবস্থা:
+              <strong class="${statusClass(d.status)}">
+                ${escapeHTML(statusText(d.status))}
               </strong>
             </p>
-            ${data.bloodGroup ? `<p>রক্তের গ্রুপ: ${escapeHTML(data.bloodGroup)}</p>` : ""}
+            ${d.bloodGroup ? `<p>রক্তের গ্রুপ: ${escapeHTML(d.bloodGroup)}</p>` : ""}
           </article>
         `;
       });
@@ -696,7 +682,6 @@ async function loadApplications() {
     box.innerHTML = html || "আপনার কোনো আবেদন পাওয়া যায়নি।";
 
   } catch (error) {
-    console.error(error);
     box.textContent = "আবেদন লোড করা যায়নি: " + error.message;
   }
 }
@@ -721,6 +706,7 @@ async function loadNotices() {
 
     box.innerHTML = snap.docs.map(item => {
       const d = item.data();
+
       return `
         <article class="content-panel notice-card">
           <h3>${escapeHTML(d.title || "নোটিশ")}</h3>
@@ -734,4 +720,36 @@ async function loadNotices() {
   }
 }
 
-// ==============================
+// ========================================
+// ADMIN DASHBOARD
+// ========================================
+
+async function adminGet(collectionName) {
+  if (!isSuperAdmin) throw new Error("অনুমতি নেই।");
+  return await getDocs(collection(db, collectionName));
+}
+
+async function loadAdminDashboard() {
+  if (!isSuperAdmin) return;
+
+  const overview = $("adminOverviewDetails");
+  if (overview) overview.textContent = "তথ্য লোড হচ্ছে...";
+
+  try {
+    const [members, donors, helps, orgs, memberships] = await Promise.all([
+      adminGet("users"),
+      adminGet("bloodDonors"),
+      adminGet("helpRequests"),
+      adminGet("organizationRequests"),
+      adminGet("membershipRequests")
+    ]);
+
+    const memberData = members.docs.map(d => d.data());
+    const donorData = donors.docs.map(d => d.data());
+    const helpData = helps.docs.map(d => d.data());
+
+    const activeMembers = memberData.filter(d =>
+      d.role === "member" && d.status === "active"
+    );
+
+    const pendingMembers = memberData.filter(d =
