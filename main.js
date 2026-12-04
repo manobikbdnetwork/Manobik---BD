@@ -320,9 +320,12 @@ console.log("PROFILE PATH:", profileRef.path);
 console.log("PROFILE EXISTS:", profileSnap.exists());
 
   if (!profileSnap.exists()) {
-    throw new Error(
-      "MANOBIK-BD collection-এ Super Admin Profile পাওয়া যায়নি"
-    );
+  throw new Error(
+    "প্রোফাইল পাওয়া যায়নি। " +
+    "Project: " + db.app.options.projectId +
+    " | Path: " + profileRef.path +
+    " | Exists: " + profileSnap.exists()
+  );
   }
 
   const profile = profileSnap.data();
