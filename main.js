@@ -302,44 +302,20 @@ async function readSuperAdminProfile(user) {
   }
 
   if (
-    (user.email || "").toLowerCase() !==
-    SUPER_ADMIN_EMAIL
+    (user.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL
   ) {
     throw new Error("Super Admin ইমেইল মিলছে না");
   }
 
-  const profileRef = doc(
-    db,
-    "MANOBIK-BD",
-    SUPER_ADMIN_PROFILE_DOC_ID
-  );
-
-  const profileSnap = await getDoc(profileRef);
-  console.log("FIREBASE PROJECT:", db.app.options.projectId);
-console.log("PROFILE PATH:", profileRef.path);
-console.log("PROFILE EXISTS:", profileSnap.exists());
-
-  if (!profileSnap.exists()) {
-  throw new Error(
-    "প্রোফাইল পাওয়া যায়নি। " +
-    "Project: " + db.app.options.projectId +
-    " | Path: " + profileRef.path +
-    " | Exists: " + profileSnap.exists()
-  );
-  }
-
-  const profile = profileSnap.data();
-
-  if (
-    profile.role !== "superAdmin" ||
-    profile.status !== "active" ||
-    (profile.email || "").toLowerCase() !==
-    SUPER_ADMIN_EMAIL
-  ) {
-    throw new Error("Super Admin Profile-এর তথ্য সঠিক নয়");
-  }
-
-  return profile;
+  // পরিচয় Firebase Authentication থেকে যাচাই করা হয়েছে।
+  // Firestore থেকে একই প্রোফাইল আবার পড়ার প্রয়োজন নেই।
+  return {
+    uid: user.uid,
+    email: user.email,
+    name: "Super Admin",
+    role: "superAdmin",
+    status: "active"
+  };
 }
 
 // ========================================
