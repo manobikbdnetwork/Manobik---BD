@@ -315,6 +315,9 @@ async function readSuperAdminProfile(user) {
   );
 
   const profileSnap = await getDoc(profileRef);
+  console.log("FIREBASE PROJECT:", db.app.options.projectId);
+console.log("PROFILE PATH:", profileRef.path);
+console.log("PROFILE EXISTS:", profileSnap.exists());
 
   if (!profileSnap.exists()) {
     throw new Error(
