@@ -644,4 +644,91 @@ input[type="checkbox"] {
     flex: 1;
   }
   }
-  
+
+
+/* =====================================
+   HUMANIK BD - FULL SCREEN AUTH LAYOUT
+===================================== */
+
+@media (max-width: 520px) {
+
+  html,
+  body {
+    min-height: 100%;
+    margin: 0;
+  }
+
+  body:has(#authSection:not([hidden])) {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body:has(#authSection:not([hidden])) .site-header {
+    flex-shrink: 0;
+  }
+
+  body:has(#authSection:not([hidden])) .container {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 0 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body:has(#authSection:not([hidden])) .welcome {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px 12px;
+  }
+
+  body:has(#authSection:not([hidden])) .auth-section {
+    width: 100%;
+    max-width: 100%;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 20px 18px;
+    border-radius: 28px 28px 0 0;
+  }
+
+  body:has(#authSection:not([hidden])) .auth-choice {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  body:has(#authSection:not([hidden])) .site-footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding: 24px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  body:has(#authSection:not([hidden])) .site-footer p:first-child {
+    font-size: 21px;
+  }
+}
+
+/* ছোট স্ক্রিনেও পুরো উচ্চতা ব্যবহার */
+@media (max-height: 750px) and (max-width: 520px) {
+  body:has(#authSection:not([hidden])) .welcome {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  body:has(#authSection:not([hidden])) .auth-section {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  body:has(#authSection:not([hidden])) .site-footer {
+    padding-top: 17px;
+    padding-bottom: 17px;
+  }
+}
+
