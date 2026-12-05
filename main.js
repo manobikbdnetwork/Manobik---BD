@@ -1269,8 +1269,8 @@ function ensureSocialFeaturesUI() {
   socialFeaturesReady = true;
 }
 
-function donorIdNumber(sequence, year = new Date().getFullYear()) {
-  return `${DONOR_ID_PREFIX}-${year}${String(sequence).padStart(3, "0")}`;
+function donorIdNumber(sequence) {
+  return `MBD ${String(sequence).padStart(3, "0")}`;
 }
 
 async function approveBloodDonorAndAssignNumber(donorRef, donorUid) {
