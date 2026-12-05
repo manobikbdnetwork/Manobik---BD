@@ -1,4 +1,6 @@
 
+import './style.css';
+
 import { auth, db } from "./firebase.js";
 
 import {
