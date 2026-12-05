@@ -242,6 +242,18 @@ button{cursor:pointer}
  .admin-main-stat h3{font-size:13px}
  .admin-main-stat strong{font-size:30px}
 }
+
+/* ADMIN VIEW: HIDE MEMBER DASHBOARD HEADER, COUNTERS AND SERVICES */
+#dashboardSection:has(#adminSection:not([hidden])) > .dashboard-header,
+#dashboardSection:has(#adminSection:not([hidden])) > #memberStats,
+#dashboardSection:has(#adminSection:not([hidden])) > #memberServiceSection{
+ display:none !important;
+}
+
+/* KEEP ADMIN PANEL VISIBLE */
+#dashboardSection:has(#adminSection:not([hidden])) > #adminSection{
+ display:block;
+}
 </style>
 </head>
 
