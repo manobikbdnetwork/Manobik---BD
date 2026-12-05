@@ -263,6 +263,9 @@ async function readSuperAdminProfile(user) {
   // Firestore document ID must be the exact Firebase Authentication UID.
   const profileRef = doc(db, "MANOBIK-BD", user.uid);
   const snap = await getDoc(profileRef);
+  console.log("LOGIN UID:", user.uid);
+console.log("PROFILE PATH:", profileRef.path);
+console.log("DOCUMENT EXISTS:", snap.exists());
 
   if (!snap.exists()) {
     throw new Error(
