@@ -1320,62 +1320,316 @@ async function approveBloodDonorAndAssignNumber(donorRef, donorUid) {
   });
 }
 
+
 function renderDonorIdCard(donor, uid, container) {
   if (!donor || donor.status !== "approved" || !donor.donorNumber) {
     container.innerHTML = `
-      <div class="content-panel" style="text-align:center;padding:22px">
-        <div style="font-size:42px">🩸</div>
-        <h3>এখনো ডিজিটাল আইডি তৈরি হয়নি</h3>
-        <p>রক্তদাতা হিসেবে আবেদন করুন। অ্যাডমিন অনুমোদন করলে স্বয়ংক্রিয়ভাবে নম্বরসহ আইডি কার্ড তৈরি হবে।</p>
-        <p>আপনার আবেদন অনুমোদনের অপেক্ষায় থাকলে অনুমোদনের পর এখানে কার্ড দেখতে পাবেন।</p>
+      <div class="content-panel" style="text-align:center;padding:24px">
+        <div style="font-size:48px">🩸</div>
+        <h3>আপনার রক্তদাতা আইডি এখনো তৈরি হয়নি</h3>
+        <p>আবেদন অনুমোদিত হলে এখানে ডিজিটাল আইডি কার্ড দেখতে পাবেন।</p>
       </div>`;
     return;
   }
 
   const safe = escapeHTML;
-  const verificationUrl = `${location.origin}${location.pathname}?donorVerify=${encodeURIComponent(uid)}`;
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(verificationUrl)}`;
+  const verificationUrl =
+    `${location.origin}${location.pathname}?donorVerify=${encodeURIComponent(uid)}`;
+
+  const qrUrl =
+    `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(verificationUrl)}`;
+
   const photo = donor.photoData || "/logo.png";
-  const fullAddress = [donor.address, donor.upazila, donor.district].filter(Boolean).join(", ");
+  const address = [
+    donor.address,
+    donor.upazila,
+    donor.district
+  ].filter(Boolean).join(", ");
+
+  const donorNumber = donor.donorNumber;
 
   container.innerHTML = `
-    <div id="donorCardPrintable" style="max-width:720px;margin:16px auto;padding:18px;border:2px solid #087653;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f1faf4 100%);color:#173b32;box-shadow:0 8px 24px rgba(0,0,0,.08)">
-      <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #d9b65d;padding-bottom:12px">
-        <img src="/logo.png" alt="মানবিক BD" style="width:64px;height:64px;object-fit:contain">
-        <div style="flex:1"><div style="font-size:24px;font-weight:800;color:#087653">মানবিক BD</div><div style="font-size:13px;color:#356b55">মানবতার সেবায়, রক্তদানে অঙ্গীকার</div></div>
-        <div style="background:#087653;color:white;border-radius:10px;padding:8px 10px;text-align:center;font-weight:800">রক্তদাতা<br>পরিচয়পত্র</div>
-      </div>
-      <div style="display:grid;grid-template-columns:125px minmax(0,1fr) 112px;gap:14px;align-items:center;padding:16px 0">
-        <img src="${safe(photo)}" alt="রক্তদাতার ছবি" style="width:125px;height:150px;object-fit:cover;border:2px solid #087653;border-radius:12px;background:#fff">
-        <div style="font-size:14px;line-height:1.9;overflow-wrap:anywhere">
-          <div><b>নাম:</b> ${safe(donor.name || "—")}</div>
-          <div><b>রক্তের গ্রুপ:</b> <strong style="display:inline-block;padding:1px 9px;background:#c62828;color:#fff;border-radius:8px">${safe(donor.bloodGroup || "—")}</strong></div>
-          <div><b>মোবাইল:</b> ${safe(donor.phone || "—")}</div>
-          <div><b>ঠিকানা:</b> ${safe(fullAddress || "—")}</div>
-          <div style="color:#087653;font-weight:800"><b>রক্তদাতা আইডি:</b> ${safe(donor.donorNumber)}</div>
+    <style>
+      #mbdDonorCard {
+        width:100%;
+        max-width:760px;
+        margin:18px auto;
+        overflow:hidden;
+        border:2px solid #08764c;
+        border-radius:22px;
+        background:#fff;
+        color:#173b2d;
+        box-shadow:0 8px 28px rgba(0,0,0,.12);
+        font-family:Arial,sans-serif;
+      }
+      #mbdDonorCard .mbd-header {
+        display:flex;
+        align-items:center;
+        gap:12px;
+        padding:16px;
+        background:linear-gradient(110deg,#e9f8ee,#fff);
+        border-bottom:4px solid #d9b34f;
+      }
+      #mbdDonorCard .mbd-logo {
+        width:65px;height:65px;object-fit:contain;
+      }
+      #mbdDonorCard .mbd-brand {
+        flex:1;
+        color:#08764c;
+        font-size:25px;
+        font-weight:900;
+      }
+      #mbdDonorCard .mbd-subtitle {
+        font-size:12px;
+        color:#567263;
+        margin-top:4px;
+      }
+      #mbdDonorCard .mbd-title {
+        text-align:center;
+        margin:15px auto;
+        width:max-content;
+        max-width:90%;
+        padding:9px 26px;
+        border-radius:30px;
+        background:linear-gradient(90deg,#b71924,#e52d35);
+        color:white;
+        font-size:20px;
+        font-weight:800;
+      }
+      #mbdDonorCard .mbd-content {
+        display:grid;
+        grid-template-columns:145px minmax(0,1fr) 115px;
+        gap:15px;
+        align-items:center;
+        padding:12px 17px 20px;
+      }
+      #mbdDonorCard .mbd-photo {
+        width:145px;
+        height:175px;
+        object-fit:cover;
+        border:4px solid #d9b34f;
+        border-radius:15px;
+        background:#eff8f1;
+      }
+      #mbdDonorCard .mbd-info {
+        font-size:14px;
+        line-height:2;
+        overflow-wrap:anywhere;
+      }
+      #mbdDonorCard .mbd-blood {
+        display:inline-block;
+        padding:1px 13px;
+        border-radius:9px;
+        background:#c51e2b;
+        color:white;
+        font-size:20px;
+        font-weight:900;
+      }
+      #mbdDonorCard .mbd-number {
+        margin-top:9px;
+        padding:7px 10px;
+        border-radius:10px;
+        background:#fff1bd;
+        color:#08643f;
+        font-size:19px;
+        font-weight:900;
+        text-align:center;
+      }
+      #mbdDonorCard .mbd-qr {
+        text-align:center;
+        padding:7px;
+        border:2px solid #08764c;
+        border-radius:14px;
+      }
+      #mbdDonorCard .mbd-qr img {
+        width:100%;
+        max-width:105px;
+      }
+      #mbdDonorCard .mbd-qr small {
+        display:block;
+        color:#08764c;
+        font-weight:bold;
+      }
+      #mbdDonorCard .mbd-footer {
+        padding:13px;
+        text-align:center;
+        color:white;
+        background:linear-gradient(90deg,#075c39,#07804c);
+        font-weight:800;
+        font-size:17px;
+      }
+      #mbdDonorCard .mbd-bottom {
+        padding:9px;
+        text-align:center;
+        background:#f0faf2;
+        color:#537263;
+        font-size:11px;
+      }
+      @media(max-width:520px) {
+        #mbdDonorCard .mbd-content {
+          grid-template-columns:95px minmax(0,1fr);
+          gap:10px;
+          padding:10px;
+        }
+        #mbdDonorCard .mbd-photo {
+          width:95px;height:125px;
+        }
+        #mbdDonorCard .mbd-qr {
+          grid-column:1/-1;
+          width:125px;
+          margin:auto;
+        }
+        #mbdDonorCard .mbd-brand {font-size:20px}
+        #mbdDonorCard .mbd-info {font-size:13px}
+        #mbdDonorCard .mbd-number {font-size:17px}
+      }
+      @media print {
+        body {background:white!important}
+        #mbdDonorCard {box-shadow:none!important}
+      }
+    </style>
+
+    <div id="mbdDonorCard">
+      <div class="mbd-header">
+        <img class="mbd-logo" src="/logo.png" alt="মানবিক BD লোগো">
+        <div>
+          <div class="mbd-brand">মানবিক BD</div>
+          <div class="mbd-subtitle">মানবতায় ঐক্য, সেবায় অঙ্গীকার</div>
         </div>
-        <div style="text-align:center"><img src="${qrUrl}" alt="পরিচয় যাচাই QR" style="width:108px;height:108px;max-width:100%"><small style="display:block;color:#087653;font-weight:700">যাচাই করুন</small></div>
       </div>
-      <div style="padding:8px;text-align:center;border-radius:9px;background:#087653;color:#fff;font-weight:700">মানবতার সেবায় — রক্তদানে অঙ্গীকার</div>
-      <div style="text-align:center;margin-top:8px;color:#63786d;font-size:11px">এই পরিচয়পত্র শুধুমাত্র অনুমোদিত রক্তদাতার জন্য</div>
+
+      <div class="mbd-title">🩸 রক্তদাতা পরিচয়পত্র</div>
+
+      <div class="mbd-content">
+        <img class="mbd-photo"
+          src="${safe(photo)}"
+          alt="রক্তদাতার ছবি">
+
+        <div class="mbd-info">
+          <div><b>নাম:</b> ${safe(donor.name || "—")}</div>
+          <div><b>রক্তের গ্রুপ:</b>
+            <span class="mbd-blood">${safe(donor.bloodGroup || "—")}</span>
+          </div>
+          <div><b>মোবাইল:</b> ${safe(donor.phone || "—")}</div>
+          <div><b>ঠিকানা:</b> ${safe(address || "—")}</div>
+          <div class="mbd-number">
+            রক্তদাতা আইডি: ${safe(donorNumber)}
+          </div>
+          <div>
+            <b>সর্বশেষ রক্তদান:</b>
+            ${safe(donor.lastDonation || "তারিখ দেওয়া হয়নি")}
+          </div>
+        </div>
+
+        <div class="mbd-qr">
+          <img src="${qrUrl}" alt="QR Verification">
+          <small>পরিচয় যাচাই করুন</small>
+        </div>
+      </div>
+
+      <div class="mbd-footer">
+        মানবতার সেবায় — রক্তদানে অঙ্গীকার
+      </div>
+      <div class="mbd-bottom">
+        এই পরিচয়পত্র শুধুমাত্র অনুমোদিত রক্তদাতার জন্য
+      </div>
     </div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0">
-      <button type="button" class="primary-btn" id="printDonorCardBtn">আইডি কার্ড প্রিন্ট / PDF</button>
+
+    <section class="content-panel" style="padding:16px;margin:14px 0">
+      <h3>🩸 সর্বশেষ রক্তদানের তারিখ</h3>
+      <form id="mbdDonationDateForm">
+        <label for="mbdDonationDate">
+          আপনি সর্বশেষ কবে রক্ত দিয়েছেন?
+        </label>
+        <input
+          id="mbdDonationDate"
+          type="date"
+          value="${safe(donor.lastDonation || "")}"
+          max="${new Date().toISOString().slice(0,10)}"
+          required
+        >
+        <button class="primary-btn" type="submit">
+          তারিখ আপডেট করুন
+        </button>
+        <p id="mbdDonationMessage" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <div style="text-align:center;margin:14px">
+      <button type="button" class="primary-btn" id="mbdPrintCard">
+        🪪 আইডি কার্ড প্রিন্ট / PDF
+      </button>
     </div>
   `;
 
-  $("printDonorCardBtn")?.addEventListener("click", () => {
-    const card = $("donorCardPrintable");
-    if (!card) return;
-    const win = window.open("", "_blank", "width=900,height=700");
-    if (!win) {
-      alert("প্রিন্ট উইন্ডো খুলতে অনুমতি দিন।");
+  $("mbdDonationDateForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const date = $("mbdDonationDate")?.value || "";
+    const message = $("mbdDonationMessage");
+    const button = event.submitter;
+
+    if (!date || date > new Date().toISOString().slice(0,10)) {
+      if (message) message.textContent = "সঠিক তারিখ নির্বাচন করুন।";
       return;
     }
-    win.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রক্তদাতা আইডি কার্ড</title><style>body{font-family:Arial,sans-serif;padding:24px} @page{size:A5 landscape;margin:10mm} img{print-color-adjust:exact;-webkit-print-color-adjust:exact}button{display:none}</style></head><body>${card.outerHTML}<script>window.onload=()=>window.print()<\/script></body></html>`);
+
+    if (button) button.disabled = true;
+    if (message) message.textContent = "তারিখ আপডেট হচ্ছে...";
+
+    try {
+      await setDoc(doc(db, "bloodDonors", uid), {
+        lastDonation: date,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      donor.lastDonation = date;
+      renderDonorIdCard(donor, uid, container);
+
+      alert("সর্বশেষ রক্তদানের তারিখ আপডেট হয়েছে।");
+    } catch (error) {
+      console.error("Donation date update:", error);
+      if (message) {
+        message.textContent = "তারিখ আপডেট হয়নি: " + error.message;
+      }
+      if (button) button.disabled = false;
+    }
+  });
+
+  $("mbdPrintCard")?.addEventListener("click", () => {
+    const card = $("mbdDonorCard");
+    if (!card) return;
+
+    const win = window.open("", "_blank", "width=900,height=700");
+    if (!win) {
+      alert("প্রিন্ট উইন্ডো খোলার অনুমতি দিন।");
+      return;
+    }
+
+    win.document.write(`
+      <!doctype html>
+      <html lang="bn">
+      <head>
+        <meta charset="utf-8">
+        <title>মানবিক BD রক্তদাতা পরিচয়পত্র</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:15px}
+          @page{size:A5 landscape;margin:8mm}
+          img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        </style>
+      </head>
+      <body>
+        ${card.outerHTML}
+        <script>
+          window.onload=()=>window.print();
+        <\/script>
+      </body>
+      </html>
+    `);
     win.document.close();
   });
 }
+
 
 async function loadMyDonorIdCard() {
   const box = $("myDonorIdCard");
