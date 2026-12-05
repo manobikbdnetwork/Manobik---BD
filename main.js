@@ -1191,7 +1191,7 @@ bind("adminNoticeList", "click", async event => {
 // SOCIAL POSTS + BLOOD DONOR DIGITAL ID
 // ========================================
 
-const DONOR_ID_PREFIX = "HBD";
+const DONOR_ID_PREFIX = "MBD";
 const DONOR_COUNTER_PATH = ["systemCounters", "bloodDonorSequence"];
 let socialFeaturesReady = false;
 
