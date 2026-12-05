@@ -1,4 +1,5 @@
 
+
 import { auth, db } from "./firebase.js";
 
 import {
@@ -6,7 +7,7 @@ import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
   signOut
-} from "firebase/auth";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
   doc,
@@ -22,7 +23,7 @@ import {
   addDoc,
   serverTimestamp,
   runTransaction
-} from "firebase/firestore";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 
 // ========================================
