@@ -9,8 +9,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 import {
-  doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc,
-  collection, query, where, addDoc, serverTimestamp
+  doc, setDoc, getDoc, getDocFromServer, getDocs, updateDoc, deleteDoc,
+  collection, query, where, addDoc, serverTimestamp, runTransaction
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 // ========================================
@@ -18,7 +18,6 @@ import {
 // ========================================
 
 const SUPER_ADMIN_EMAIL = "manobikbd.network@gmail.com";
-const SUPER_ADMIN_UID = "T5rALU563fepdwQyOlXjvk8NmNj1";
 
 let currentUser = null;
 let currentProfile = null;
@@ -162,7 +161,7 @@ bind("backFromRegister", "click", showAuthChoice);
 const pageIds = [
   "bloodRegister", "bloodSearch", "help",
   "organizations", "membership", "notices",
-  "applications", "profile"
+  "applications", "profile", "posts", "donorIdCard"
 ];
 
 function hideAllPages() {
@@ -175,6 +174,8 @@ function hideAllPages() {
 }
 
 function showDashboard() {
+  ensureSocialFeaturesUI();
+
   if ($("authSection")) $("authSection").hidden = true;
   if ($("dashboardSection")) $("dashboardSection").hidden = false;
 
@@ -213,6 +214,8 @@ function showPage(id) {
   if (id === "applications") loadApplications();
   if (id === "notices") loadNotices();
   if (id === "profile") loadProfile();
+  if (id === "posts") loadPosts();
+  if (id === "donorIdCard") loadMyDonorIdCard();
 }
 
 function returnDashboard() {
@@ -238,18 +241,49 @@ bind("backToDashboard", "click", returnDashboard);
 // ========================================
 
 async function readSuperAdminProfile(user) {
-  if (
-    !user ||
-    user.uid !== SUPER_ADMIN_UID ||
-    (user.email || "").toLowerCase() !== SUPER_ADMIN_EMAIL
-  ) {
-    throw new Error("অনুমোদিত Super Admin অ্যাকাউন্ট নয়।");
+  const authEmail = (user?.email || "").trim().toLowerCase();
+
+  if (!user || authEmail !== SUPER_ADMIN_EMAIL) {
+    throw new Error("এই অ্যাকাউন্টটি Super Admin হিসেবে অনুমোদিত নয়।");
+  }
+
+  // Firestore document ID must be the exact Firebase Authentication UID.
+  const profileRef = doc(db, "MANOBIK-BD", user.uid);
+  const snap = await getDoc(profileRef);
+
+  if (!snap.exists()) {
+    throw new Error(
+      "Super Admin তথ্য পাওয়া যায়নি। MANOBIK-BD ডকুমেন্টের ID এবং Authentication UID হুবহু মিলতে হবে।"
+    );
+  }
+
+  const profile = snap.data() || {};
+  const profileEmail = (profile.email || "").trim().toLowerCase();
+  const role = String(profile.role || "").trim().toLowerCase().replace(/[\s_-]/g, "");
+  const status = String(profile.status || "").trim().toLowerCase();
+
+  // The fixed Super Admin email is the primary identity check.
+  // Accept common existing Firestore values to avoid rejecting a valid admin
+  // merely because the database uses admin/approved instead of superAdmin/active.
+  const validRoles = ["superadmin", "admin"];
+  const validStatuses = ["active", "approved"];
+
+  if (profileEmail !== SUPER_ADMIN_EMAIL) {
+    throw new Error("MANOBIK-BD ডকুমেন্টের ইমেইল Super Admin ইমেইলের সঙ্গে মিলছে না।");
+  }
+
+  if (!validRoles.includes(role)) {
+    throw new Error("Super Admin ডকুমেন্টের role সঠিক নয়। role হবে superAdmin অথবা admin।");
+  }
+
+  if (!validStatuses.includes(status)) {
+    throw new Error("Super Admin ডকুমেন্টের status সক্রিয়/অনুমোদিত নয়। status হবে active অথবা approved।");
   }
 
   return {
+    ...profile,
     uid: user.uid,
     email: user.email,
-    name: "Super Admin",
     role: "superAdmin",
     status: "active"
   };
@@ -348,6 +382,10 @@ bind("loginForm", "submit", async event => {
 // ========================================
 
 onAuthStateChanged(auth, async user => {
+  if (new URLSearchParams(location.search).has("donorVerify")) {
+    await loadPublicDonorVerification();
+    return;
+  }
   if (registrationInProgress) return;
 
   if (!user) {
@@ -364,7 +402,6 @@ onAuthStateChanged(auth, async user => {
 
   try {
     isSuperAdmin =
-      user.uid === SUPER_ADMIN_UID &&
       (user.email || "").toLowerCase() === SUPER_ADMIN_EMAIL;
 
     let profile;
@@ -435,6 +472,7 @@ function loadProfile() {
     <p><b>ইমেইল:</b> ${escapeHTML(p.email || currentUser.email)}</p>
     <p><b>জেলা:</b> ${escapeHTML(p.district || "—")}</p>
     <p><b>উপজেলা:</b> ${escapeHTML(p.upazila || "—")}</p>
+
     <p><b>ঠিকানা:</b> ${escapeHTML(p.address || "—")}</p>
     <p><b>অবস্থা:</b> ${escapeHTML(statusText(p.status))}</p>
   `;
@@ -852,9 +890,11 @@ async function loadAdminDashboard() {
 
   if (donors) {
     renderAdminList("adminDonorList", donorDocs, "bloodDonors", d => `
+
       ${d.photoData ? `<img class="donor-photo" src="${escapeHTML(d.photoData)}" alt="রক্তদাতার ছবি">` : ""}
       <h3>${escapeHTML(d.name || "নাম নেই")}</h3>
       <p>রক্তের গ্রুপ: <b>${escapeHTML(d.bloodGroup || "—")}</b></p>
+      ${d.donorNumber ? `<p>রক্তদাতা আইডি: <b>${escapeHTML(d.donorNumber)}</b></p>` : ""}
       <p>মোবাইল: ${escapeHTML(d.phone || "—")}</p>
       <p>জেলা: ${escapeHTML(d.district || "—")}</p>
       <p>উপজেলা: ${escapeHTML(d.upazila || "—")}</p>
@@ -991,6 +1031,8 @@ bind("adminSection", "click", async event => {
         status: action === "approve" ? "active" : "rejected",
         updatedAt: serverTimestamp()
       });
+    } else if (collectionName === "bloodDonors" && action === "approve") {
+      await approveBloodDonorAndAssignNumber(ref, id);
     } else {
       await updateDoc(ref, {
         status: newStatus,
@@ -1115,6 +1157,356 @@ bind("adminNoticeList", "click", async event => {
 });
 
 // ========================================
+// SOCIAL POSTS + BLOOD DONOR DIGITAL ID
+// ========================================
+
+const DONOR_ID_PREFIX = "HBD";
+const DONOR_COUNTER_PATH = ["systemCounters", "bloodDonorSequence"];
+let socialFeaturesReady = false;
+
+function ensureSocialFeaturesUI() {
+  if (socialFeaturesReady) return;
+  const dashboard = $("dashboardSection");
+  if (!dashboard) return;
+
+  const style = document.createElement("style");
+  style.id = "humanitarianFeatureStyles";
+  style.textContent = `
+    #humanitarianFeatureShortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+    #humanitarianFeatureShortcuts .service-card{min-height:110px;padding:14px;border:1px solid #dcebe1;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#087653}
+    #humanitarianFeatureShortcuts .service-card span{font-size:25px}
+    #humanitarianFeatureShortcuts .service-card strong{font-size:15px}
+    #humanitarianFeatureShortcuts .service-card small{font-size:12px;color:#667b70}
+    #posts,#donorIdCard{width:100%;margin:14px auto;padding:16px;background:#fff;border:1px solid #dcebe1;border-radius:18px}
+    #createPostForm textarea{min-height:110px}
+    @media(max-width:420px){#donorCardPrintable{padding:10px!important}#donorCardPrintable>div:nth-child(2){grid-template-columns:82px minmax(0,1fr)!important;gap:8px!important}#donorCardPrintable>div:nth-child(2)>img{width:82px!important;height:110px!important}#donorCardPrintable>div:nth-child(2)>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:10px;justify-content:center}#donorCardPrintable>div:nth-child(2)>div:last-child img{width:75px!important;height:75px!important}}
+    @media print{body{background:#fff!important}#donorCardPrintable{box-shadow:none!important}}
+  `;
+  document.head.appendChild(style);
+
+  let serviceGrid = dashboard.querySelector(".service-grid, .service-grid-wrap, #memberServiceSection, #memberHome");
+  if (serviceGrid && !serviceGrid.classList.contains("service-grid")) {
+    serviceGrid = serviceGrid.querySelector(".service-grid") || serviceGrid;
+  }
+
+  const shortcuts = document.createElement("div");
+  shortcuts.className = "service-grid";
+  shortcuts.id = "humanitarianFeatureShortcuts";
+  shortcuts.innerHTML = `
+    <button class="service-card" type="button" data-page="posts">
+      <span>📝</span><strong>সবার পোস্ট</strong><small>পোস্ট লিখুন ও দেখুন</small>
+    </button>
+    <button class="service-card" type="button" data-page="donorIdCard">
+      <span>🪪</span><strong>রক্তদাতা আইডি কার্ড</strong><small>অনুমোদিত হলে নিজের কার্ড দেখুন</small>
+    </button>
+  `;
+  if (serviceGrid) serviceGrid.appendChild(shortcuts);
+  else dashboard.appendChild(shortcuts);
+
+  const postsPage = document.createElement("section");
+  postsPage.id = "posts";
+  postsPage.hidden = true;
+  postsPage.className = "content-panel page-panel";
+  postsPage.innerHTML = `
+    <h2>মানবিক BD — সবার পোস্ট</h2>
+    <form id="createPostForm" class="content-panel" style="margin:12px 0;padding:14px">
+      <label for="postText">আপনার পোস্ট লিখুন</label>
+      <textarea id="postText" maxlength="3000" placeholder="আপনার কথা, মানবিক উদ্যোগ বা রক্তদানের অভিজ্ঞতা লিখুন..." required></textarea>
+      <label for="postImage">ছবি (ঐচ্ছিক)</label>
+      <input id="postImage" type="file" accept="image/*">
+      <div id="postImagePreview"></div>
+      <button class="primary-btn" type="submit">পোস্ট প্রকাশ করুন</button>
+    </form>
+    <div id="postFeed">পোস্ট লোড হচ্ছে...</div>
+  `;
+  dashboard.appendChild(postsPage);
+
+  const donorPage = document.createElement("section");
+  donorPage.id = "donorIdCard";
+  donorPage.hidden = true;
+  donorPage.className = "content-panel page-panel";
+  donorPage.innerHTML = `
+    <h2>আমার রক্তদাতা পরিচয়পত্র</h2>
+    <div id="myDonorIdCard">আপনার রক্তদাতার তথ্য যাচাই করা হচ্ছে...</div>
+  `;
+  dashboard.appendChild(donorPage);
+
+  shortcuts.querySelectorAll(".service-card").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.page));
+  });
+
+  socialFeaturesReady = true;
+}
+
+function donorIdNumber(sequence, year = new Date().getFullYear()) {
+  return `${DONOR_ID_PREFIX}-${year}${String(sequence).padStart(3, "0")}`;
+}
+
+async function approveBloodDonorAndAssignNumber(donorRef, donorUid) {
+  // If the sequence counter is new, start after the highest existing donor ID.
+  const allDonors = await getDocs(collection(db, "bloodDonors"));
+  let highestExisting = 0;
+  allDonors.forEach(item => {
+    const donor = item.data() || {};
+    const parsed = String(donor.donorNumber || "").match(/^HBD-\d{4}(\d+)$/);
+    const value = Number(donor.donorNumberSerial || (parsed ? parsed[1] : 0));
+    if (Number.isFinite(value)) highestExisting = Math.max(highestExisting, value);
+  });
+
+  const counterRef = doc(db, ...DONOR_COUNTER_PATH);
+  await runTransaction(db, async transaction => {
+    const donorSnap = await transaction.get(donorRef);
+    const counterSnap = await transaction.get(counterRef);
+
+    if (!donorSnap.exists()) throw new Error("রক্তদাতার আবেদনটি পাওয়া যায়নি।");
+    const donor = donorSnap.data() || {};
+
+    if (donor.donorNumber) {
+      transaction.update(donorRef, {
+        status: "approved",
+        updatedAt: serverTimestamp()
+      });
+      return;
+    }
+
+    const storedSequence = Number(counterSnap.exists() ? counterSnap.data().value : 0) || 0;
+    const nextSequence = Math.max(storedSequence, highestExisting) + 1;
+    const year = new Date().getFullYear();
+
+    transaction.set(counterRef, {
+      value: nextSequence,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    transaction.update(donorRef, {
+      status: "approved",
+      donorNumber: donorIdNumber(nextSequence, year),
+      donorNumberSerial: nextSequence,
+      donorNumberYear: year,
+      approvedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+  });
+}
+
+function renderDonorIdCard(donor, uid, container) {
+  if (!donor || donor.status !== "approved" || !donor.donorNumber) {
+    container.innerHTML = `
+      <div class="content-panel" style="text-align:center;padding:22px">
+        <div style="font-size:42px">🩸</div>
+        <h3>এখনো ডিজিটাল আইডি তৈরি হয়নি</h3>
+        <p>রক্তদাতা হিসেবে আবেদন করুন। অ্যাডমিন অনুমোদন করলে স্বয়ংক্রিয়ভাবে নম্বরসহ আইডি কার্ড তৈরি হবে।</p>
+        <p>আপনার আবেদন অনুমোদনের অপেক্ষায় থাকলে অনুমোদনের পর এখানে কার্ড দেখতে পাবেন।</p>
+      </div>`;
+    return;
+  }
+
+  const safe = escapeHTML;
+  const verificationUrl = `${location.origin}${location.pathname}?donorVerify=${encodeURIComponent(uid)}`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(verificationUrl)}`;
+  const photo = donor.photoData || "/logo.png";
+  const fullAddress = [donor.address, donor.upazila, donor.district].filter(Boolean).join(", ");
+
+  container.innerHTML = `
+    <div id="donorCardPrintable" style="max-width:720px;margin:16px auto;padding:18px;border:2px solid #087653;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f1faf4 100%);color:#173b32;box-shadow:0 8px 24px rgba(0,0,0,.08)">
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #d9b65d;padding-bottom:12px">
+        <img src="/logo.png" alt="মানবিক BD" style="width:64px;height:64px;object-fit:contain">
+        <div style="flex:1"><div style="font-size:24px;font-weight:800;color:#087653">মানবিক BD</div><div style="font-size:13px;color:#356b55">মানবতার সেবায়, রক্তদানে অঙ্গীকার</div></div>
+        <div style="background:#087653;color:white;border-radius:10px;padding:8px 10px;text-align:center;font-weight:800">রক্তদাতা<br>পরিচয়পত্র</div>
+      </div>
+      <div style="display:grid;grid-template-columns:125px minmax(0,1fr) 112px;gap:14px;align-items:center;padding:16px 0">
+        <img src="${safe(photo)}" alt="রক্তদাতার ছবি" style="width:125px;height:150px;object-fit:cover;border:2px solid #087653;border-radius:12px;background:#fff">
+        <div style="font-size:14px;line-height:1.9;overflow-wrap:anywhere">
+          <div><b>নাম:</b> ${safe(donor.name || "—")}</div>
+          <div><b>রক্তের গ্রুপ:</b> <strong style="display:inline-block;padding:1px 9px;background:#c62828;color:#fff;border-radius:8px">${safe(donor.bloodGroup || "—")}</strong></div>
+          <div><b>মোবাইল:</b> ${safe(donor.phone || "—")}</div>
+          <div><b>ঠিকানা:</b> ${safe(fullAddress || "—")}</div>
+          <div style="color:#087653;font-weight:800"><b>রক্তদাতা আইডি:</b> ${safe(donor.donorNumber)}</div>
+        </div>
+        <div style="text-align:center"><img src="${qrUrl}" alt="পরিচয় যাচাই QR" style="width:108px;height:108px;max-width:100%"><small style="display:block;color:#087653;font-weight:700">যাচাই করুন</small></div>
+      </div>
+      <div style="padding:8px;text-align:center;border-radius:9px;background:#087653;color:#fff;font-weight:700">মানবতার সেবায় — রক্তদানে অঙ্গীকার</div>
+      <div style="text-align:center;margin-top:8px;color:#63786d;font-size:11px">এই পরিচয়পত্র শুধুমাত্র অনুমোদিত রক্তদাতার জন্য</div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0">
+      <button type="button" class="primary-btn" id="printDonorCardBtn">আইডি কার্ড প্রিন্ট / PDF</button>
+    </div>
+  `;
+
+  $("printDonorCardBtn")?.addEventListener("click", () => {
+    const card = $("donorCardPrintable");
+    if (!card) return;
+    const win = window.open("", "_blank", "width=900,height=700");
+    if (!win) {
+      alert("প্রিন্ট উইন্ডো খুলতে অনুমতি দিন।");
+      return;
+    }
+    win.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রক্তদাতা আইডি কার্ড</title><style>body{font-family:Arial,sans-serif;padding:24px} @page{size:A5 landscape;margin:10mm} img{print-color-adjust:exact;-webkit-print-color-adjust:exact}button{display:none}</style></head><body>${card.outerHTML}<script>window.onload=()=>window.print()<\/script></body></html>`);
+    win.document.close();
+  });
+}
+
+async function loadMyDonorIdCard() {
+  const box = $("myDonorIdCard");
+  if (!box || !currentUser || isSuperAdmin) return;
+  box.textContent = "রক্তদাতার তথ্য লোড হচ্ছে...";
+  try {
+    const snap = await getDoc(doc(db, "bloodDonors", currentUser.uid));
+    renderDonorIdCard(snap.exists() ? snap.data() : null, currentUser.uid, box);
+  } catch (error) {
+    console.error("DONOR ID LOAD ERROR:", error);
+    box.textContent = "আইডি কার্ড লোড করা যায়নি: " + error.message;
+  }
+}
+
+// Public QR verification page. Only approved donor records are displayed.
+async function loadPublicDonorVerification() {
+  const uid = new URLSearchParams(location.search).get("donorVerify");
+  if (!uid) return false;
+
+  const authSection = $("authSection");
+  const dashboard = $("dashboardSection");
+  if (authSection) authSection.hidden = true;
+  if (dashboard) dashboard.hidden = true;
+
+  let box = $("publicDonorVerification");
+  if (!box) {
+    box = document.createElement("main");
+    box.id = "publicDonorVerification";
+    box.style.cssText = "max-width:640px;margin:30px auto;padding:18px";
+    document.body.appendChild(box);
+  }
+  box.textContent = "রক্তদাতার পরিচয় যাচাই হচ্ছে...";
+
+  try {
+    const snap = await getDoc(doc(db, "bloodDonors", uid));
+    if (!snap.exists() || snap.data().status !== "approved" || !snap.data().donorNumber) {
+      box.innerHTML = "<div class='content-panel'><h2>পরিচয় যাচাই করা যায়নি</h2><p>এই নম্বরের কোনো অনুমোদিত রক্তদাতা পাওয়া যায়নি।</p></div>";
+      return true;
+    }
+    const d = snap.data();
+    box.innerHTML = `
+      <div class="content-panel" style="text-align:center;border:2px solid #087653">
+        <img src="/logo.png" alt="মানবিক BD" style="width:70px;height:70px;object-fit:contain">
+        <h2 style="color:#087653">মানবিক BD — পরিচয় যাচাই</h2>
+        ${d.photoData ? `<img src="${escapeHTML(d.photoData)}" alt="রক্তদাতার ছবি" style="width:110px;height:125px;object-fit:cover;border-radius:12px">` : ""}
+        <h3>${escapeHTML(d.name || "—")}</h3>
+        <p><b>রক্তদাতা আইডি:</b> ${escapeHTML(d.donorNumber)}</p>
+        <p><b>রক্তের গ্রুপ:</b> ${escapeHTML(d.bloodGroup || "—")}</p>
+        <p><b>মোবাইল:</b> ${escapeHTML(d.phone || "—")}</p>
+        <p><b>জেলা:</b> ${escapeHTML(d.district || "—")}</p>
+        <p style="color:#087653;font-weight:800">অনুমোদিত রক্তদাতা</p>
+      </div>`;
+    return true;
+  } catch (error) {
+    box.textContent = "যাচাই করা যায়নি: " + error.message;
+    return true;
+  }
+}
+
+// Post form and feed use event delegation because their UI is created dynamically.
+document.addEventListener("submit", async event => {
+  if (event.target.id !== "createPostForm") return;
+  event.preventDefault();
+  if (!currentUser || isSuperAdmin || currentProfile?.status !== "active") {
+    alert("সক্রিয় সদস্য অ্যাকাউন্ট থেকে পোস্ট করতে পারবেন।");
+    return;
+  }
+
+  const content = $("postText")?.value.trim() || "";
+  if (!content) {
+    alert("পোস্টের লেখা লিখুন।");
+    return;
+  }
+
+  const button = event.target.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+  try {
+    const imageData = await imageToDataURL($("postImage")?.files?.[0]);
+    await addDoc(collection(db, "posts"), {
+      uid: currentUser.uid,
+      name: currentProfile.name || currentUser.email || "সদস্য",
+      authorPhoto: currentProfile.photoData || "",
+      content,
+      imageData,
+      status: "active",
+      createdAt: serverTimestamp()
+    });
+    event.target.reset();
+    setText("postImagePreview", "");
+    alert("আপনার পোস্ট প্রকাশ হয়েছে।");
+    await loadPosts();
+  } catch (error) {
+    console.error("POST CREATE ERROR:", error);
+    alert("পোস্ট প্রকাশ হয়নি: " + error.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
+
+document.addEventListener("change", async event => {
+  if (event.target.id !== "postImage") return;
+  const preview = $("postImagePreview");
+  if (!preview) return;
+  preview.innerHTML = "";
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    const data = await imageToDataURL(file);
+    preview.innerHTML = `<img src="${escapeHTML(data)}" alt="পোস্টের ছবির পূর্বরূপ" style="max-width:100%;max-height:220px;border-radius:12px;margin-top:10px">`;
+  } catch (error) {
+    alert(error.message);
+    event.target.value = "";
+  }
+});
+
+async function loadPosts() {
+  const box = $("postFeed");
+  if (!box) return;
+  box.textContent = "পোস্ট লোড হচ্ছে...";
+  try {
+    const snap = await getDocs(query(collection(db, "posts"), where("status", "==", "active")));
+    const posts = snap.docs
+      .map(item => ({ id: item.id, ...item.data() }))
+      .filter(post => post.status === "active")
+      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+    if (!posts.length) {
+      box.innerHTML = "<p class='content-panel'>এখনো কোনো পোস্ট প্রকাশ হয়নি। প্রথম পোস্টটি আপনিই করুন।</p>";
+      return;
+    }
+
+    box.innerHTML = posts.map(post => `
+      <article class="content-panel" style="margin:14px 0;padding:15px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          ${post.authorPhoto ? `<img src="${escapeHTML(post.authorPhoto)}" alt="প্রোফাইল" style="width:42px;height:42px;object-fit:cover;border-radius:50%">` : `<div style="width:42px;height:42px;border-radius:50%;background:#e7f5ed;display:grid;place-items:center">👤</div>`}
+          <div><b>${escapeHTML(post.name || "মানবিক BD সদস্য")}</b><div style="font-size:12px;color:#71877c">${post.createdAt?.toDate ? escapeHTML(post.createdAt.toDate().toLocaleString("bn-BD")) : "সদ্য প্রকাশিত"}</div></div>
+        </div>
+        <p style="white-space:pre-wrap;line-height:1.9">${escapeHTML(post.content || "")}</p>
+        ${post.imageData ? `<img src="${escapeHTML(post.imageData)}" alt="পোস্টের ছবি" style="display:block;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-top:10px">` : ""}
+        ${(currentUser?.uid === post.uid || isSuperAdmin) ? `<div style="text-align:right;margin-top:10px"><button type="button" class="danger-btn" data-delete-post="${escapeHTML(post.id)}">পোস্ট মুছুন</button></div>` : ""}
+      </article>
+    `).join("");
+  } catch (error) {
+    console.error("POST LOAD ERROR:", error);
+    box.textContent = "পোস্ট লোড করা যায়নি: " + error.message;
+  }
+}
+
+document.addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete-post]");
+  if (!button) return;
+  if (!currentUser || (currentUser.uid !== button.dataset.deletePost && !isSuperAdmin)) return;
+  if (!confirm("আপনি কি পোস্টটি মুছে ফেলতে চান?")) return;
+  try {
+    await deleteDoc(doc(db, "posts", button.dataset.deletePost));
+    await loadPosts();
+  } catch (error) {
+    alert("পোস্ট মুছতে সমস্যা হয়েছে: " + error.message);
+  }
+});
+
+// ========================================
 // APP INITIAL STATE
 // ========================================
 
@@ -1126,3 +1518,5 @@ showAuthChoice();
 console.log("মানবিক BD অ্যাপ প্রস্তুত।");
 
 
+
+    
