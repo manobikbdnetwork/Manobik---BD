@@ -14,531 +14,114 @@
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:'Hind Siliguri',sans-serif;
- background:#f1f8f3;
- color:#234438;
-}
-
+body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f1f8f3;color:#234438}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 
-/* AUTH PAGE */
-.auth-section{
- max-width:650px;
- width:100%;
- min-height:100vh;
- min-height:100dvh;
- margin:0 auto;
- overflow:hidden;
- background:#f7fcf8;
- box-shadow:0 0 35px #075b4515;
- position:relative;
- display:flex;
- flex-direction:column;
-}
-
-.auth-hero{
- flex-shrink:0;
- text-align:center;
- padding:25px 12px 12px;
- background:linear-gradient(180deg,#fff,#edf9ef);
-}
-
-.auth-logo{
- width:105px;
- height:105px;
- object-fit:contain;
- background:white;
- border:3px solid #087653;
- border-radius:50%;
- padding:4px;
-}
-
-.auth-hero h1{
- margin:7px 0 0;
- font-size:39px;
- font-weight:800;
- color:#087653;
-}
-
+/* AUTH */
+.auth-section{max-width:650px;width:100%;min-height:100vh;min-height:100dvh;margin:0 auto;overflow:hidden;background:#f7fcf8;box-shadow:0 0 35px #075b4515;position:relative;display:flex;flex-direction:column}
+.auth-hero{flex-shrink:0;text-align:center;padding:25px 12px 12px;background:linear-gradient(180deg,#fff,#edf9ef)}
+.auth-logo{width:105px;height:105px;object-fit:contain;background:white;border:3px solid #087653;border-radius:50%;padding:4px}
+.auth-hero h1{margin:7px 0 0;font-size:39px;font-weight:800;color:#087653}
 .auth-hero h1 span{color:#d52e2e}
-
-.auth-hero p{
- margin:0;
- color:#426b55;
- font-weight:600;
- font-size:16px;
-}
-
-.humanity-scene{
- flex:1 1 auto;
- min-height:150px;
- height:auto;
- position:relative;
- overflow:hidden;
- display:flex;
- align-items:center;
- justify-content:center;
- flex-direction:column;
- background:
- radial-gradient(ellipse at 50% 68%,#fff 0%,#edf9ed 35%,transparent 70%),
- linear-gradient(180deg,#f0fbf2,#d5f0d9);
-}
-
-.humanity-scene:before{
- content:"";
- position:absolute;
- inset:0;
- background:
- radial-gradient(ellipse at 10% 70%,#168c4c55 0 14%,transparent 42%),
- radial-gradient(ellipse at 95% 70%,#168c4c55 0 15%,transparent 42%);
- filter:blur(12px);
-}
-
-.scene-leaves{
- position:absolute;
- top:5px;
- left:12px;
- font-size:48px;
- opacity:.65;
- filter:blur(1px);
-}
-
-.scene-birds{
- position:absolute;
- right:25px;
- top:20px;
- color:#16834c;
- font-size:28px;
-}
-
-.blood-drop{
- position:relative;
- z-index:2;
- font-size:105px;
- line-height:1;
- filter:drop-shadow(0 9px 10px #b52a2a40);
-}
-
-.scene-message{
- position:relative;
- z-index:2;
- font-size:22px;
- font-weight:700;
- color:#087653;
- margin-top:4px;
-}
-
-.scene-people{
- position:absolute;
- bottom:0;
- left:0;
- right:0;
- height:82px;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:34px;
- letter-spacing:2px;
- background:linear-gradient(0deg,#16894d55,transparent);
- filter:blur(1.5px);
-}
-
-.auth-bottom{
- flex-shrink:0;
- background:#fff;
- border-radius:30px 30px 0 0;
- position:relative;
- margin-top:-4px;
- padding:16px 18px 20px;
- box-shadow:0 -7px 25px #075b4512;
-}
-
-.auth-tabs{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:7px;
- padding:5px;
- background:#edf6ef;
- border-radius:50px;
- margin-bottom:16px;
-}
-
-.auth-tab{
- border:0;
- border-radius:40px;
- padding:14px 5px;
- background:transparent;
- color:#087653;
- font-size:20px;
- font-weight:700;
-}
-
-.auth-tab.active{
- background:linear-gradient(120deg,#087b43,#075b45);
- color:white;
- box-shadow:0 4px 12px #08765330;
-}
-
+.auth-hero p{margin:0;color:#426b55;font-weight:600;font-size:16px}
+.humanity-scene{flex:1 1 auto;min-height:150px;height:auto;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 50% 68%,#fff 0%,#edf9ed 35%,transparent 70%),linear-gradient(180deg,#f0fbf2,#d5f0d9)}
+.humanity-scene:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 10% 70%,#168c4c55 0 14%,transparent 42%),radial-gradient(ellipse at 95% 70%,#168c4c55 0 15%,transparent 42%);filter:blur(12px)}
+.scene-leaves{position:absolute;top:5px;left:12px;font-size:48px;opacity:.65;filter:blur(1px)}
+.scene-birds{position:absolute;right:25px;top:20px;color:#16834c;font-size:28px}
+.blood-drop{position:relative;z-index:2;font-size:105px;line-height:1;filter:drop-shadow(0 9px 10px #b52a2a40)}
+.scene-message{position:relative;z-index:2;font-size:22px;font-weight:700;color:#087653;margin-top:4px}
+.scene-people{position:absolute;bottom:0;left:0;right:0;height:82px;display:flex;align-items:center;justify-content:center;font-size:34px;letter-spacing:2px;background:linear-gradient(0deg,#16894d55,transparent);filter:blur(1.5px)}
+.auth-bottom{flex-shrink:0;background:#fff;border-radius:30px 30px 0 0;position:relative;margin-top:-4px;padding:16px 18px 20px;box-shadow:0 -7px 25px #075b4512}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;background:#edf6ef;border-radius:50px;margin-bottom:16px}
+.auth-tab{border:0;border-radius:40px;padding:14px 5px;background:transparent;color:#087653;font-size:20px;font-weight:700}
+.auth-tab.active{background:linear-gradient(120deg,#087b43,#075b45);color:white;box-shadow:0 4px 12px #08765330}
 .auth-form{padding:10px 8px 15px}
-
-.auth-form h2{
- text-align:center;
- color:#087653;
- font-size:24px;
- margin:3px 0 18px;
-}
-
-.auth-form label{
- display:block;
- margin:12px 0 5px;
- color:#3d6250;
- font-weight:600;
-}
-
-.auth-form input,
-.auth-form select,
-.auth-form textarea{
- width:100%;
- padding:13px 15px;
- border:1px solid #dce8df;
- border-radius:15px;
- background:#fbfdfb;
- outline:none;
-}
-
-.auth-form input:focus,
-.auth-form select:focus,
-.auth-form textarea:focus{
- border-color:#078653;
- box-shadow:0 0 0 3px #07865318;
-}
-
+.auth-form h2{text-align:center;color:#087653;font-size:24px;margin:3px 0 18px}
+.auth-form label{display:block;margin:12px 0 5px;color:#3d6250;font-weight:600}
+.auth-form input,.auth-form select,.auth-form textarea{width:100%;padding:13px 15px;border:1px solid #dce8df;border-radius:15px;background:#fbfdfb;outline:none}
+.auth-form input:focus,.auth-form select:focus,.auth-form textarea:focus{border-color:#078653;box-shadow:0 0 0 3px #07865318}
 .auth-form textarea{min-height:85px}
-
-.login-submit,
-.signup-submit{
- width:100%;
- padding:14px;
- border:0;
- border-radius:40px;
- margin-top:20px;
- color:white;
- font-size:19px;
- font-weight:700;
-}
-
-.login-submit{
- background:linear-gradient(120deg,#08a34a,#006c35);
-}
-
-.signup-submit{
- background:linear-gradient(120deg,#e33a32,#bd2020);
-}
-
-.text-btn{
- display:block;
- margin:12px auto 0;
- border:0;
- background:none;
- color:#087653;
- font-weight:600;
-}
-
-.message{
- text-align:center;
- color:#b52a2a;
- font-weight:600;
-}
-
-.auth-footer{
- flex-shrink:0;
- text-align:center;
- color:white;
- font-weight:700;
- font-size:19px;
- padding:22px 10px;
- background:linear-gradient(170deg,#087d43,#034b2b);
-}
-
-.auth-footer span{
- color:#ff2525!important;
- font-size:25px;
-}
+.login-submit,.signup-submit{width:100%;padding:14px;border:0;border-radius:40px;margin-top:20px;color:white;font-size:19px;font-weight:700}
+.login-submit{background:linear-gradient(120deg,#08a34a,#006c35)}
+.signup-submit{background:linear-gradient(120deg,#e33a32,#bd2020)}
+.text-btn{display:block;margin:12px auto 0;border:0;background:none;color:#087653;font-weight:600}
+.message{text-align:center;color:#b52a2a;font-weight:600}
+.auth-footer{flex-shrink:0;text-align:center;color:white;font-weight:700;font-size:19px;padding:22px 10px;background:linear-gradient(170deg,#087d43,#034b2b)}
+.auth-footer span{color:#ff2525!important;font-size:25px}
 
 /* DASHBOARD */
-.site-header{
- background:linear-gradient(120deg,#075b45,#07966a);
- color:white;
- padding:15px;
-}
-
-.brand{
- max-width:1050px;
- margin:auto;
- display:flex;
- align-items:center;
- gap:12px;
-}
-
-.brand-logo{
- width:58px;
- height:58px;
- object-fit:contain;
- background:white;
- border-radius:15px;
- padding:4px;
-}
-
+.site-header{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:15px}
+.brand{max-width:1050px;margin:auto;display:flex;align-items:center;gap:12px}
+.brand-logo{width:58px;height:58px;object-fit:contain;background:white;border-radius:15px;padding:4px}
 .brand h1{font-size:26px;margin:0}
 .brand p{margin:0;color:#e2fff0}
+.container{width:min(1050px,94%);margin:22px auto 40px}
+.dashboard-header{display:flex;justify-content:space-between;align-items:center;background:white;padding:18px;border-radius:17px;box-shadow:0 4px 16px #123d2910}
+.dashboard-header h2{margin:0;color:#087653}
+.logout-btn{border:0;background:#fff0ef;color:#c83232;padding:10px 15px;border-radius:10px}
 
-.container{
- width:min(1050px,94%);
- margin:22px auto 40px;
-}
-
-.dashboard-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- background:white;
- padding:18px;
- border-radius:17px;
- box-shadow:0 4px 16px #123d2910;
-}
-
-.dashboard-header h2{
- margin:0;
- color:#087653;
-}
-
-.logout-btn{
- border:0;
- background:#fff0ef;
- color:#c83232;
- padding:10px 15px;
- border-radius:10px;
-}
+/* MEMBER DASHBOARD STATS - NEW */
+.member-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+.member-stat-card{background:white;border:1px solid #e0eee4;border-radius:16px;padding:17px 9px;text-align:center;box-shadow:0 4px 14px #173d2910}
+.member-stat-card span{display:block;font-size:28px}
+.member-stat-card h3{font-size:14px;margin:5px 0;color:#537263}
+.member-stat-card strong{display:block;font-size:27px;color:#087653}
+.member-stat-card small{color:#7b8e83}
 
 .service-section h2{color:#087653}
-
-.service-grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
- gap:12px;
-}
-
-.service-card{
- background:white;
- border:1px solid #e0eee4;
- border-radius:16px;
- padding:17px 10px;
- text-align:center;
- color:#234b39;
- box-shadow:0 4px 14px #173d2910;
-}
-
-.service-card span{
- display:block;
- font-size:29px;
-}
-
+.service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.service-card{background:white;border:1px solid #e0eee4;border-radius:16px;padding:17px 10px;text-align:center;color:#234b39;box-shadow:0 4px 14px #173d2910}
+.service-card span{display:block;font-size:29px}
 .service-card strong{display:block}
-
-.service-card small{
- display:block;
- color:#7b8e83;
- margin-top:5px;
-}
-
-.content-panel,.admin-panel{
- background:white;
- border-radius:18px;
- padding:20px;
- margin-top:18px;
- box-shadow:0 5px 18px #123d2910;
-}
-
-.content-panel h2{
- color:#087653;
- margin-top:0;
-}
-
+.service-card small{display:block;color:#7b8e83;margin-top:5px}
+.content-panel,.admin-panel{background:white;border-radius:18px;padding:20px;margin-top:18px;box-shadow:0 5px 18px #123d2910}
+.content-panel h2{color:#087653;margin-top:0}
 .content-panel form{max-width:650px}
-
-.content-panel label{
- display:block;
- margin:12px 0 5px;
- font-weight:600;
-}
-
-.content-panel input,
-.content-panel select,
-.content-panel textarea,
-.admin-content input,
-.admin-content textarea{
- width:100%;
- padding:12px;
- border:1px solid #dce8df;
- border-radius:11px;
- background:#fbfdfb;
-}
-
+.content-panel label{display:block;margin:12px 0 5px;font-weight:600}
+.content-panel input,.content-panel select,.content-panel textarea,.admin-content input,.admin-content textarea{width:100%;padding:12px;border:1px solid #dce8df;border-radius:11px;background:#fbfdfb}
 .content-panel textarea{min-height:85px}
-
-.primary-btn{
- width:100%;
- padding:13px;
- border:0;
- border-radius:11px;
- background:linear-gradient(120deg,#087653,#07976a);
- color:white;
- font-weight:700;
- margin-top:14px;
-}
-
-.check-label{
- display:flex!important;
- align-items:center;
- gap:8px;
-}
-
+.primary-btn{width:100%;padding:13px;border:0;border-radius:11px;background:linear-gradient(120deg,#087653,#07976a);color:white;font-weight:700;margin-top:14px}
+.check-label{display:flex!important;align-items:center;gap:8px}
 .check-label input{width:auto}
-
-.content-panel hr{
- border:0;
- border-top:1px solid #e3eee7;
- margin:22px 0;
-}
+.content-panel hr{border:0;border-top:1px solid #e3eee7;margin:22px 0}
 
 /* ADMIN */
-.admin-heading{
- background:linear-gradient(120deg,#075b45,#07966a);
- color:white;
- padding:20px;
- border-radius:15px;
-}
-
+.admin-heading{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:20px;border-radius:15px}
 .admin-heading h2{margin:0}
 .admin-heading p{margin:4px 0 0}
-
-.admin-stats{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
- gap:10px;
- margin:17px 0;
-}
-
-.stat-card{
- text-align:center;
- padding:15px 8px;
- background:#f1f8f3;
- border:1px solid #e0eee4;
- border-radius:14px;
-}
-
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:17px 0}
+.stat-card{text-align:center;padding:15px 8px;background:#f1f8f3;border:1px solid #e0eee4;border-radius:14px}
 .stat-card span{font-size:25px}
-
-.stat-card h3{
- font-size:14px;
- margin:5px 0;
- color:#537263;
-}
-
-.stat-card strong{
- font-size:24px;
- color:#087653;
-}
-
-.admin-menu{
- display:flex;
- flex-wrap:wrap;
- gap:7px;
- margin:18px 0;
-}
-
-.admin-menu button{
- border:0;
- background:#eaf5ed;
- color:#087653;
- padding:10px 13px;
- border-radius:10px;
- font-weight:600;
-}
-
-.admin-content{
- border:1px solid #e5eee7;
- padding:15px;
- border-radius:13px;
- margin-top:12px;
-}
-
+.stat-card h3{font-size:14px;margin:5px 0;color:#537263}
+.stat-card strong{font-size:24px;color:#087653}
+.admin-menu{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}
+.admin-menu button{border:0;background:#eaf5ed;color:#087653;padding:10px 13px;border-radius:10px;font-weight:600}
+.admin-content{border:1px solid #e5eee7;padding:15px;border-radius:13px;margin-top:12px}
 .admin-content h3{color:#087653}
-
-.admin-record{
- border:1px solid #e3eee6;
- border-radius:12px;
- padding:13px;
- margin:9px 0;
- background:#fbfdfb;
-}
-
-.admin-record-photo,
-.profile-photo,
-.donor-photo{
- width:72px;
- height:72px;
- object-fit:cover;
- border-radius:50%;
-}
-
-.site-footer{
- background:#075b45;
- color:white;
- text-align:center;
- padding:22px 10px;
-}
-
+.admin-record{border:1px solid #e3eee6;border-radius:12px;padding:13px;margin:9px 0;background:#fbfdfb}
+.admin-record-photo,.profile-photo,.donor-photo{width:72px;height:72px;object-fit:cover;border-radius:50%}
+.site-footer{background:#075b45;color:white;text-align:center;padding:22px 10px}
 .site-footer p{margin:4px}
 
 /* MOBILE */
 @media(max-width:600px){
- .auth-section{
-  width:100%;
-  min-height:100vh;
-  min-height:100dvh;
- }
-
+ .auth-section{width:100%;min-height:100vh;min-height:100dvh}
  .auth-hero{padding:16px 12px 10px}
  .auth-logo{width:78px;height:78px}
  .auth-hero h1{font-size:31px}
  .auth-hero p{font-size:14px}
-
  .humanity-scene{min-height:120px}
  .blood-drop{font-size:78px}
  .scene-message{font-size:20px}
-
  .auth-bottom{padding:12px 12px 15px}
  .auth-tab{font-size:18px;padding:12px 5px}
  .auth-footer{padding:15px 8px;font-size:17px}
-
  .container{width:94%}
-
- .service-grid{
-  grid-template-columns:repeat(2,minmax(0,1fr));
- }
-
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dashboard-header{padding:13px}
-
- .admin-menu{
-  display:grid;
-  grid-template-columns:1fr 1fr;
- }
+ .admin-menu{display:grid;grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -547,13 +130,11 @@ button{cursor:pointer}
 
 <!-- LOGIN / SIGNUP PAGE -->
 <section id="authSection" class="auth-section">
-
  <div class="auth-hero">
   <img src="/logo.png" alt="মানবিক BD লোগো" class="auth-logo">
   <h1>মানবিক <span>BD</span></h1>
   <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
  </div>
-
  <div class="humanity-scene">
   <div class="scene-leaves">🌿</div>
   <div class="scene-birds">⌁　⌁</div>
@@ -561,39 +142,28 @@ button{cursor:pointer}
   <div class="scene-message">মানুষ মানুষের জন্য</div>
   <div class="scene-people">🌳　🤝　🏘️　🤝　🌳</div>
  </div>
-
  <div class="auth-bottom">
-
   <div id="authChoice" class="auth-tabs">
    <button type="button" id="showLoginBtn" class="auth-tab active">↪ Login</button>
    <button type="button" id="showRegisterBtn" class="auth-tab">♟ Sign Up</button>
   </div>
-
   <form id="loginForm" class="auth-form" hidden>
    <h2>লগইন করুন</h2>
-
    <label for="loginEmail">ইমেইল ঠিকানা</label>
    <input type="email" id="loginEmail" placeholder="আপনার ইমেইল লিখুন" required>
-
    <label for="loginPassword">পাসওয়ার্ড</label>
    <input type="password" id="loginPassword" placeholder="পাসওয়ার্ড লিখুন" required>
-
    <button type="submit" class="login-submit">লগইন করুন</button>
    <button type="button" id="backFromLogin" class="text-btn">ফিরে যান</button>
   </form>
-
   <form id="registerForm" class="auth-form" hidden>
    <h2>নতুন সদস্য নিবন্ধন</h2>
-
    <label for="registerName">পূর্ণ নাম</label>
    <input type="text" id="registerName" required>
-
    <label for="registerPhone">মোবাইল নম্বর</label>
    <input type="tel" id="registerPhone" required>
-
    <label for="registerEmail">ইমেইল ঠিকানা</label>
    <input type="email" id="registerEmail" required>
-
    <label for="registerGender">লিঙ্গ</label>
    <select id="registerGender" required>
     <option value="">নির্বাচন করুন</option>
@@ -601,38 +171,29 @@ button{cursor:pointer}
     <option value="নারী">নারী</option>
     <option value="অন্যান্য">অন্যান্য</option>
    </select>
-
    <label for="registerBirthDate">জন্মতারিখ</label>
    <input type="date" id="registerBirthDate">
-
    <label for="registerDistrict">জেলা</label>
    <input type="text" id="registerDistrict" required>
-
    <label for="registerUpazila">উপজেলা</label>
    <input type="text" id="registerUpazila" required>
-
    <label for="registerAddress">সম্পূর্ণ ঠিকানা</label>
    <textarea id="registerAddress" required></textarea>
-
    <label for="registerPhoto">প্রোফাইল ছবি</label>
    <input type="file" id="registerPhoto" accept="image/*">
-
    <label for="registerPassword">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
    <input type="password" id="registerPassword" minlength="6" required>
-
    <button type="submit" class="signup-submit">নিবন্ধন করুন</button>
    <button type="button" id="backFromRegister" class="text-btn">ফিরে যান</button>
   </form>
-
   <p id="authMessage" class="message" aria-live="polite"></p>
  </div>
-
  <div class="auth-footer">
   <span>♡　</span>মানবতাই আমাদের অঙ্গীকার<span>　♡</span>
  </div>
 </section>
 
-<!-- DASHBOARD -->
+<!-- DASHBOARD HEADER -->
 <header class="site-header" id="dashboardHeader" hidden>
  <div class="brand">
   <img src="/logo.png" alt="লোগো" class="brand-logo">
@@ -644,7 +205,6 @@ button{cursor:pointer}
 </header>
 
 <main class="container">
-
 <section id="dashboardSection" hidden>
 
  <div class="dashboard-header">
@@ -655,272 +215,113 @@ button{cursor:pointer}
   <button type="button" id="logoutBtn" class="logout-btn">লগআউট</button>
  </div>
 
+ <!-- MEMBER DASHBOARD COUNTERS -->
+ <section id="memberStats" class="member-stats" aria-label="সদস্য ও রক্তদাতার পরিসংখ্যান">
+  <div class="member-stat-card">
+   <span>👥</span>
+   <h3>মোট অনুমোদিত সদস্য</h3>
+   <strong id="memberTotalMembers">লোড হচ্ছে...</strong>
+   <small>সক্রিয় সদস্য</small>
+  </div>
+  <div class="member-stat-card">
+   <span>🩸</span>
+   <h3>মোট অনুমোদিত রক্তদাতা</h3>
+   <strong id="memberTotalDonors">লোড হচ্ছে...</strong>
+   <small>অনুমোদিত রক্তদাতা</small>
+  </div>
+ </section>
+
  <section class="service-section" id="memberServiceSection">
   <h2>আমাদের সেবাসমূহ</h2>
-
   <div class="service-grid">
-
-   <button type="button" class="service-card" data-page="bloodSearch">
-    <span>🩸</span>
-    <strong>রক্তদাতা খুঁজুন</strong>
-    <small>প্রয়োজনীয় রক্তদাতা খুঁজে নিন</small>
-   </button>
-
-   <button type="button" class="service-card" data-page="bloodRegister">
-    <span>❤️</span>
-    <strong>রক্তদানে নিবন্ধন</strong>
-    <small>রক্তদাতা হিসেবে নিবন্ধন করুন</small>
-   </button>
-
-   <button type="button" class="service-card" data-page="help">
-    <span>🤝</span>
-    <strong>মানবিক সহায়তা</strong>
-    <small>সহায়তার আবেদন করুন</small>
-   </button>
-
-   <button type="button" class="service-card" data-page="organizations">
-    <span>🏢</span>
-    <strong>সংগঠন</strong>
-    <small>সংগঠন তৈরি বা খুঁজুন</small>
-   </button>
-
-   <button type="button" class="service-card" data-page="membership">
-    <span>👥</span>
-    <strong>সদস্য আবেদন</strong>
-    <small>সংগঠনে যোগ দিন</small>
-   </button>
-
-   <button type="button" class="service-card" data-page="notices">
-    <span>📢</span>
-    <strong>নোটিশ ও কার্যক্রম</strong>
-    <small>সর্বশেষ ঘোষণা</small>
-   </button>
-
-   <button type="button" class="service-card" data-page="applications">
-    <span>📋</span>
-    <strong>আমার আবেদন</strong>
-    <small>অবস্থা দেখুন</small>
-   </button>
-
-   <button type="button" class="service-card" data-page="profile">
-    <span>👤</span>
-    <strong>আমার প্রোফাইল</strong>
-    <small>নিজের তথ্য</small>
-   </button>
-
+   <button type="button" class="service-card" data-page="bloodSearch"><span>🩸</span><strong>রক্তদাতা খুঁজুন</strong><small>প্রয়োজনীয় রক্তদাতা খুঁজে নিন</small></button>
+   <button type="button" class="service-card" data-page="bloodRegister"><span>❤️</span><strong>রক্তদানে নিবন্ধন</strong><small>রক্তদাতা হিসেবে নিবন্ধন করুন</small></button>
+   <button type="button" class="service-card" data-page="help"><span>🤝</span><strong>মানবিক সহায়তা</strong><small>সহায়তার আবেদন করুন</small></button>
+   <button type="button" class="service-card" data-page="organizations"><span>🏢</span><strong>সংগঠন</strong><small>সংগঠন তৈরি বা খুঁজুন</small></button>
+   <button type="button" class="service-card" data-page="membership"><span>👥</span><strong>সদস্য আবেদন</strong><small>সংগঠনে যোগ দিন</small></button>
+   <button type="button" class="service-card" data-page="notices"><span>📢</span><strong>নোটিশ ও কার্যক্রম</strong><small>সর্বশেষ ঘোষণা</small></button>
+   <button type="button" class="service-card" data-page="applications"><span>📋</span><strong>আমার আবেদন</strong><small>অবস্থা দেখুন</small></button>
+   <button type="button" class="service-card" data-page="profile"><span>👤</span><strong>আমার প্রোফাইল</strong><small>নিজের তথ্য</small></button>
   </div>
  </section>
 
  <section id="bloodRegister" class="content-panel" hidden>
   <h2>🩸 রক্তদাতা হিসেবে নিবন্ধন</h2>
-
   <form id="bloodDonorForm">
-   <label for="donorPhoto">আপনার ছবি</label>
-   <input type="file" id="donorPhoto" accept="image/*" required>
-
-   <label for="donorName">পূর্ণ নাম</label>
-   <input type="text" id="donorName" required>
-
+   <label for="donorPhoto">আপনার ছবি</label><input type="file" id="donorPhoto" accept="image/*" required>
+   <label for="donorName">পূর্ণ নাম</label><input type="text" id="donorName" required>
    <label for="donorBloodGroup">রক্তের গ্রুপ</label>
-   <select id="donorBloodGroup" required>
-    <option value="">নির্বাচন করুন</option>
-    <option>A+</option>
-    <option>A-</option>
-    <option>B+</option>
-    <option>B-</option>
-    <option>O+</option>
-    <option>O-</option>
-    <option>AB+</option>
-    <option>AB-</option>
-   </select>
-
-   <label for="donorPhone">মোবাইল নম্বর</label>
-   <input type="tel" id="donorPhone" required>
-
-   <label for="donorDistrict">জেলা</label>
-   <input type="text" id="donorDistrict" required>
-
-   <label for="donorUpazila">উপজেলা</label>
-   <input type="text" id="donorUpazila" required>
-
-   <label for="donorAddress">সম্পূর্ণ ঠিকানা</label>
-   <textarea id="donorAddress" required></textarea>
-
-   <label for="donorLastDonation">সর্বশেষ রক্তদানের তারিখ</label>
-   <input type="date" id="donorLastDonation">
-
-   <label class="check-label">
-    <input type="checkbox" id="donorConsent" required>
-    প্রয়োজনে রক্তদানের জন্য আমার সঙ্গে যোগাযোগ করা যাবে।
-   </label>
-
+   <select id="donorBloodGroup" required><option value="">নির্বাচন করুন</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+   <label for="donorPhone">মোবাইল নম্বর</label><input type="tel" id="donorPhone" required>
+   <label for="donorDistrict">জেলা</label><input type="text" id="donorDistrict" required>
+   <label for="donorUpazila">উপজেলা</label><input type="text" id="donorUpazila" required>
+   <label for="donorAddress">সম্পূর্ণ ঠিকানা</label><textarea id="donorAddress" required></textarea>
+   <label for="donorLastDonation">সর্বশেষ রক্তদানের তারিখ</label><input type="date" id="donorLastDonation">
+   <label class="check-label"><input type="checkbox" id="donorConsent" required>প্রয়োজনে রক্তদানের জন্য আমার সঙ্গে যোগাযোগ করা যাবে।</label>
    <button type="submit" class="primary-btn">রক্তদাতা নিবন্ধন জমা দিন</button>
   </form>
  </section>
 
  <section id="bloodSearch" class="content-panel" hidden>
   <h2>রক্তদাতা খুঁজুন</h2>
-
   <form id="bloodSearchForm">
    <label for="searchBloodGroup">রক্তের গ্রুপ</label>
-   <select id="searchBloodGroup">
-    <option value="">সব গ্রুপ</option>
-    <option>A+</option>
-    <option>A-</option>
-    <option>B+</option>
-    <option>B-</option>
-    <option>O+</option>
-    <option>O-</option>
-    <option>AB+</option>
-    <option>AB-</option>
-   </select>
-
-   <label for="searchDistrict">জেলা</label>
-   <input type="text" id="searchDistrict">
-
-   <label for="searchUpazila">উপজেলা</label>
-   <input type="text" id="searchUpazila">
-
+   <select id="searchBloodGroup"><option value="">সব গ্রুপ</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+   <label for="searchDistrict">জেলা</label><input type="text" id="searchDistrict">
+   <label for="searchUpazila">উপজেলা</label><input type="text" id="searchUpazila">
    <button type="submit" class="primary-btn">রক্তদাতা খুঁজুন</button>
   </form>
-
   <div id="bloodDonorResults"></div>
  </section>
 
  <section id="help" class="content-panel" hidden>
   <h2>মানবিক সহায়তার আবেদন</h2>
-
   <form id="helpRequestForm">
-   <label for="helpName">আবেদনকারীর পূর্ণ নাম</label>
-   <input id="helpName" required>
-
-   <label for="helpPhone">মোবাইল নম্বর</label>
-   <input id="helpPhone" required>
-
-   <label for="helpEmail">ইমেইল</label>
-   <input type="email" id="helpEmail">
-
+   <label for="helpName">আবেদনকারীর পূর্ণ নাম</label><input id="helpName" required>
+   <label for="helpPhone">মোবাইল নম্বর</label><input id="helpPhone" required>
+   <label for="helpEmail">ইমেইল</label><input type="email" id="helpEmail">
    <label for="helpType">সহায়তার ধরন</label>
-   <select id="helpType" required>
-    <option value="">নির্বাচন করুন</option>
-    <option value="medical">চিকিৎসা সহায়তা</option>
-    <option value="food">খাদ্য সহায়তা</option>
-    <option value="education">শিক্ষা সহায়তা</option>
-    <option value="financial">আর্থিক সহায়তা</option>
-    <option value="emergency">জরুরি সহায়তা</option>
-    <option value="other">অন্যান্য</option>
-   </select>
-
-   <label for="helpDistrict">জেলা</label>
-   <input id="helpDistrict" required>
-
-   <label for="helpUpazila">উপজেলা</label>
-   <input id="helpUpazila" required>
-
-   <label for="helpAddress">সম্পূর্ণ ঠিকানা</label>
-   <textarea id="helpAddress" required></textarea>
-
-   <label for="helpPhoto">প্রমাণপত্র বা ছবি</label>
-   <input type="file" id="helpPhoto" accept="image/*">
-
-   <label for="helpDetails">আবেদনের বিস্তারিত</label>
-   <textarea id="helpDetails" required></textarea>
-
+   <select id="helpType" required><option value="">নির্বাচন করুন</option><option value="medical">চিকিৎসা সহায়তা</option><option value="food">খাদ্য সহায়তা</option><option value="education">শিক্ষা সহায়তা</option><option value="financial">আর্থিক সহায়তা</option><option value="emergency">জরুরি সহায়তা</option><option value="other">অন্যান্য</option></select>
+   <label for="helpDistrict">জেলা</label><input id="helpDistrict" required>
+   <label for="helpUpazila">উপজেলা</label><input id="helpUpazila" required>
+   <label for="helpAddress">সম্পূর্ণ ঠিকানা</label><textarea id="helpAddress" required></textarea>
+   <label for="helpPhoto">প্রমাণপত্র বা ছবি</label><input type="file" id="helpPhoto" accept="image/*">
+   <label for="helpDetails">আবেদনের বিস্তারিত</label><textarea id="helpDetails" required></textarea>
    <button type="submit" class="primary-btn">সহায়তার আবেদন জমা দিন</button>
   </form>
  </section>
 
  <section id="organizations" class="content-panel" hidden>
   <h2>সংগঠন তৈরি করার আবেদন</h2>
-
   <form id="organizationForm">
-   <label for="organizationName">সংগঠনের নাম</label>
-   <input id="organizationName" required>
-
-   <label for="organizationAddress">সংগঠনের ঠিকানা</label>
-   <textarea id="organizationAddress" required></textarea>
-
-   <label for="organizationDescription">সংগঠনের পরিচিতি</label>
-   <textarea id="organizationDescription"></textarea>
-
+   <label for="organizationName">সংগঠনের নাম</label><input id="organizationName" required>
+   <label for="organizationAddress">সংগঠনের ঠিকানা</label><textarea id="organizationAddress" required></textarea>
+   <label for="organizationDescription">সংগঠনের পরিচিতি</label><textarea id="organizationDescription"></textarea>
    <button type="submit" class="primary-btn">সংগঠন তৈরির আবেদন</button>
   </form>
-
   <hr>
-
   <h3>সংগঠনে যোগ দিন</h3>
-
   <form id="membershipForm">
-   <label for="membershipOrganizationId">সংগঠনের আইডি</label>
-   <input id="membershipOrganizationId" required>
-
+   <label for="membershipOrganizationId">সংগঠনের আইডি</label><input id="membershipOrganizationId" required>
    <button type="submit" class="primary-btn">সদস্য হওয়ার আবেদন</button>
   </form>
  </section>
 
- <section id="notices" class="content-panel" hidden>
-  <h2>নোটিশ ও কার্যক্রম</h2>
-  <div id="noticeList">নোটিশ লোড হচ্ছে...</div>
- </section>
-
- <section id="applications" class="content-panel" hidden>
-  <h2>আমার আবেদনসমূহ</h2>
-  <div id="myApplications">আবেদন লোড হচ্ছে...</div>
- </section>
-
- <section id="profile" class="content-panel" hidden>
-  <h2>আমার প্রোফাইল</h2>
-  <div id="profileDetails"></div>
- </section>
+ <section id="notices" class="content-panel" hidden><h2>নোটিশ ও কার্যক্রম</h2><div id="noticeList">নোটিশ লোড হচ্ছে...</div></section>
+ <section id="applications" class="content-panel" hidden><h2>আমার আবেদনসমূহ</h2><div id="myApplications">আবেদন লোড হচ্ছে...</div></section>
+ <section id="profile" class="content-panel" hidden><h2>আমার প্রোফাইল</h2><div id="profileDetails"></div></section>
 
  <!-- SUPER ADMIN -->
  <section id="adminSection" class="admin-panel" hidden>
-
-  <div class="admin-heading">
-   <h2>Super Admin Dashboard</h2>
-   <p>মানবিক BD প্রশাসনিক নিয়ন্ত্রণ</p>
-  </div>
-
+  <div class="admin-heading"><h2>Super Admin Dashboard</h2><p>মানবিক BD প্রশাসনিক নিয়ন্ত্রণ</p></div>
   <div class="admin-stats">
-
-   <div class="stat-card">
-    <span>👥</span>
-    <h3>মোট সদস্য</h3>
-    <strong id="adminTotalMembers">০</strong>
-   </div>
-
-   <div class="stat-card">
-    <span>🩸</span>
-    <h3>রক্তদাতা</h3>
-    <strong id="adminTotalDonors">০</strong>
-   </div>
-
-   <div class="stat-card">
-    <span>📋</span>
-    <h3>অপেক্ষমাণ আবেদন</h3>
-    <strong id="adminPendingApplications">০</strong>
-   </div>
-
-   <div class="stat-card">
-    <span>❤️</span>
-    <h3>সহায়তার আবেদন</h3>
-    <strong id="adminTotalHelp">০</strong>
-   </div>
-
-   <div class="stat-card">
-    <span>🏢</span>
-    <h3>সংগঠন</h3>
-    <strong id="adminTotalOrganizations">০</strong>
-   </div>
-
-   <div class="stat-card">
-    <span>✅</span>
-    <h3>অনুমোদিত রক্তদাতা</h3>
-    <strong id="adminApprovedDonors">০</strong>
-   </div>
-
+   <div class="stat-card"><span>👥</span><h3>মোট সদস্য</h3><strong id="adminTotalMembers">০</strong></div>
+   <div class="stat-card"><span>🩸</span><h3>রক্তদাতা</h3><strong id="adminTotalDonors">০</strong></div>
+   <div class="stat-card"><span>📋</span><h3>অপেক্ষমাণ আবেদন</h3><strong id="adminPendingApplications">০</strong></div>
+   <div class="stat-card"><span>❤️</span><h3>সহায়তার আবেদন</h3><strong id="adminTotalHelp">০</strong></div>
+   <div class="stat-card"><span>🏢</span><h3>সংগঠন</h3><strong id="adminTotalOrganizations">০</strong></div>
+   <div class="stat-card"><span>✅</span><h3>অনুমোদিত রক্তদাতা</h3><strong id="adminApprovedDonors">০</strong></div>
   </div>
-
   <div class="admin-menu">
    <button type="button" data-admin-page="adminOverview">সারসংক্ষেপ</button>
    <button type="button" data-admin-page="adminMembers">সদস্য</button>
@@ -930,59 +331,24 @@ button{cursor:pointer}
    <button type="button" data-admin-page="adminMemberships">সদস্য আবেদন</button>
    <button type="button" data-admin-page="adminNotices">নোটিশ</button>
   </div>
-
-  <div id="adminOverview" class="admin-content">
-   <h3>প্রশাসনিক সারসংক্ষেপ</h3>
-   <div id="adminOverviewDetails">তথ্য লোড হচ্ছে...</div>
-  </div>
-
-  <div id="adminMembers" class="admin-content" hidden>
-   <h3>সদস্য ব্যবস্থাপনা</h3>
-   <div id="adminMemberList">সদস্যদের তথ্য লোড হচ্ছে...</div>
-  </div>
-
-  <div id="adminDonors" class="admin-content" hidden>
-   <h3>রক্তদাতা ব্যবস্থাপনা</h3>
-   <div id="adminDonorList">রক্তদাতাদের তথ্য লোড হচ্ছে...</div>
-  </div>
-
-  <div id="adminHelp" class="admin-content" hidden>
-   <h3>মানবিক সহায়তার আবেদন</h3>
-   <div id="adminHelpList">আবেদন লোড হচ্ছে...</div>
-  </div>
-
-  <div id="adminOrganizations" class="admin-content" hidden>
-   <h3>সংগঠন ব্যবস্থাপনা</h3>
-   <div id="adminOrganizationList">সংগঠনের তথ্য লোড হচ্ছে...</div>
-  </div>
-
-  <div id="adminMemberships" class="admin-content" hidden>
-   <h3>সদস্য হওয়ার আবেদন</h3>
-   <div id="adminMembershipList">আবেদন লোড হচ্ছে...</div>
-  </div>
-
+  <div id="adminOverview" class="admin-content"><h3>প্রশাসনিক সারসংক্ষেপ</h3><div id="adminOverviewDetails">তথ্য লোড হচ্ছে...</div></div>
+  <div id="adminMembers" class="admin-content" hidden><h3>সদস্য ব্যবস্থাপনা</h3><div id="adminMemberList">সদস্যদের তথ্য লোড হচ্ছে...</div></div>
+  <div id="adminDonors" class="admin-content" hidden><h3>রক্তদাতা ব্যবস্থাপনা</h3><div id="adminDonorList">রক্তদাতাদের তথ্য লোড হচ্ছে...</div></div>
+  <div id="adminHelp" class="admin-content" hidden><h3>মানবিক সহায়তার আবেদন</h3><div id="adminHelpList">আবেদন লোড হচ্ছে...</div></div>
+  <div id="adminOrganizations" class="admin-content" hidden><h3>সংগঠন ব্যবস্থাপনা</h3><div id="adminOrganizationList">সংগঠনের তথ্য লোড হচ্ছে...</div></div>
+  <div id="adminMemberships" class="admin-content" hidden><h3>সদস্য হওয়ার আবেদন</h3><div id="adminMembershipList">আবেদন লোড হচ্ছে...</div></div>
   <div id="adminNotices" class="admin-content" hidden>
    <h3>নতুন নোটিশ প্রকাশ</h3>
-
    <form id="noticeForm">
-    <label for="noticeTitle">নোটিশের শিরোনাম</label>
-    <input id="noticeTitle" required>
-
-    <label for="noticeMessage">নোটিশের বিস্তারিত</label>
-    <textarea id="noticeMessage" required></textarea>
-
+    <label for="noticeTitle">নোটিশের শিরোনাম</label><input id="noticeTitle" required>
+    <label for="noticeMessage">নোটিশের বিস্তারিত</label><textarea id="noticeMessage" required></textarea>
     <button type="submit" class="primary-btn">নোটিশ প্রকাশ করুন</button>
    </form>
-
    <div id="adminNoticeList"></div>
   </div>
-
  </section>
 
- <button type="button" id="backToDashboard" class="text-btn" hidden>
-  ← ড্যাশবোর্ডে ফিরে যান
- </button>
-
+ <button type="button" id="backToDashboard" class="text-btn" hidden>← ড্যাশবোর্ডে ফিরে যান</button>
 </section>
 </main>
 
@@ -993,6 +359,5 @@ button{cursor:pointer}
 </footer>
 
 <script type="module" src="/main.js"></script>
-
 </body>
 </html>
