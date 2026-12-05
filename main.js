@@ -1279,7 +1279,7 @@ async function approveBloodDonorAndAssignNumber(donorRef, donorUid) {
   let highestExisting = 0;
   allDonors.forEach(item => {
     const donor = item.data() || {};
-    const parsed = String(donor.donorNumber || "").match(/^HBD-\d{4}(\d+)$/);
+    const parsed = String(donor.donorNumber || "").match(/^(?:HBD-\d{4}|MBD )(\d+)$/);
     const value = Number(donor.donorNumberSerial || (parsed ? parsed[1] : 0));
     if (Number.isFinite(value)) highestExisting = Math.max(highestExisting, value);
   });
