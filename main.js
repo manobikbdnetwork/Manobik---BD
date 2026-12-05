@@ -214,14 +214,28 @@ function showDashboard() {
   if (isSuperAdmin) loadAdminDashboard();
 }
 
+
 function showPage(id) {
   if (isSuperAdmin) return;
 
   hideAllPages();
 
-  if ($(id)) {
-    $(id).hidden = false;
-    if ($("backToDashboard")) $("backToDashboard").hidden = false;
+  const page = $(id);
+
+  if (page) {
+    page.hidden = false;
+
+    if ($("backToDashboard")) {
+      $("backToDashboard").hidden = false;
+    }
+
+    // ফাংশনটি খুললে সরাসরি তার শুরুতে নিয়ে যাবে
+    requestAnimationFrame(() => {
+      page.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
   }
 
   if (id === "applications") loadApplications();
@@ -239,6 +253,11 @@ function returnDashboard() {
   } else {
     if ($("memberServiceSection")) $("memberServiceSection").hidden = false;
   }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 document.querySelectorAll(".service-card").forEach(button => {
@@ -248,6 +267,7 @@ document.querySelectorAll(".service-card").forEach(button => {
 });
 
 bind("backToDashboard", "click", returnDashboard);
+
 
 // ========================================
 // SUPER ADMIN IDENTITY
