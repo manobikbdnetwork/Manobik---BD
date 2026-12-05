@@ -254,6 +254,11 @@ bind("backToDashboard", "click", returnDashboard);
 // ========================================
 
 async function readSuperAdminProfile(user) {
+console.log("AUTH APP:", auth.app.name);
+console.log("AUTH CONFIG:", auth.app.options);
+console.log("DB APP:", db.app.name);
+console.log("DB CONFIG:", db.app.options);
+console.log("DATABASE ID:", db._databaseId);
   const authEmail = (user?.email || "").trim().toLowerCase();
 
   if (!user || authEmail !== SUPER_ADMIN_EMAIL) {
