@@ -253,61 +253,61 @@ bind("backToDashboard", "click", returnDashboard);
 // SUPER ADMIN IDENTITY
 // ========================================
 
+ 
 async function readSuperAdminProfile(user) {
-console.log("AUTH APP:", auth.app.name);
-console.log("AUTH CONFIG:", auth.app.options);
-console.log("DB APP:", db.app.name);
-console.log("DB CONFIG:", db.app.options);
-console.log("DATABASE ID:", db._databaseId);
   const authEmail = (user?.email || "").trim().toLowerCase();
 
   if (!user || authEmail !== SUPER_ADMIN_EMAIL) {
     throw new Error("এই অ্যাকাউন্টটি Super Admin হিসেবে অনুমোদিত নয়।");
   }
 
-  // Firestore document ID must be the exact Firebase Authentication UID.
-  
+  // Super Admin-এর নিজস্ব UID দিয়ে নির্দিষ্ট Document পড়বে
+  const profileRef = doc(db, "MANOBIK-BD", user.uid);
 
-const profileRef = doc(db, "MANOBIK-BD", user.uid);
-const snap = await getDocFromServer(profileRef);
+  // Server থেকে সরাসরি Document যাচাই
+  const snap = await getDocFromServer(profileRef);
 
-const listSnap = await getDocs(collection(db, "MANOBIK-BD"));
-const documentIds = listSnap.docs.map(d => d.id).join(", ");
-
-if (!snap.exists()) {
-  throw new Error(
-    "ডকুমেন্ট পাওয়া যায়নি।" +
-    "\nUID: " + user.uid +
-    "\nProject: " + db.app.options.projectId +
-    "\nDatabase: " + db._databaseId.database +
-    "\nCollection Count: " + listSnap.size +
-    "\nAvailable IDs: " + (documentIds || "কোনো ডকুমেন্ট নেই")
-  );
-}
-  
-  
+  if (!snap.exists()) {
+    throw new Error(
+      "Super Admin তথ্য পাওয়া যায়নি। " +
+      "Firestore Document ID এবং Authentication UID মিলিয়ে দেখুন।"
+    );
+  }
 
   const profile = snap.data() || {};
-  const profileEmail = (profile.email || "").trim().toLowerCase();
-  const role = String(profile.role || "").trim().toLowerCase().replace(/[\s_-]/g, "");
-  const status = String(profile.status || "").trim().toLowerCase();
 
-  // The fixed Super Admin email is the primary identity check.
-  // Accept common existing Firestore values to avoid rejecting a valid admin
-  // merely because the database uses admin/approved instead of superAdmin/active.
+  const profileEmail = String(profile.email || "")
+    .trim()
+    .toLowerCase();
+
+  const role = String(profile.role || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]/g, "");
+
+  const status = String(profile.status || "")
+    .trim()
+    .toLowerCase();
+
   const validRoles = ["superadmin", "admin"];
   const validStatuses = ["active", "approved"];
 
   if (profileEmail !== SUPER_ADMIN_EMAIL) {
-    throw new Error("MANOBIK-BD ডকুমেন্টের ইমেইল Super Admin ইমেইলের সঙ্গে মিলছে না।");
+    throw new Error(
+      "MANOBIK-BD Document-এর ইমেইল Super Admin ইমেইলের সঙ্গে মিলছে না।"
+    );
   }
 
   if (!validRoles.includes(role)) {
-    throw new Error("Super Admin ডকুমেন্টের role সঠিক নয়। role হবে superAdmin অথবা admin।");
+    throw new Error(
+      "Super Admin-এর role সঠিক নয়। role হবে superAdmin অথবা admin।"
+    );
   }
 
   if (!validStatuses.includes(status)) {
-    throw new Error("Super Admin ডকুমেন্টের status সক্রিয়/অনুমোদিত নয়। status হবে active অথবা approved।");
+    throw new Error(
+      "Super Admin-এর status সক্রিয় নয়। status হবে active অথবা approved।"
+    );
   }
 
   return {
@@ -318,6 +318,7 @@ if (!snap.exists()) {
     status: "active"
   };
 }
+
 
 // ========================================
 // MEMBER REGISTRATION
