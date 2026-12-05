@@ -51,23 +51,27 @@ button{cursor:pointer}
 .auth-footer{flex-shrink:0;text-align:center;color:white;font-weight:700;font-size:19px;padding:22px 10px;background:linear-gradient(170deg,#087d43,#034b2b)}
 .auth-footer span{color:#ff2525!important;font-size:25px}
 
-/* DASHBOARD HEADER */
-.site-header{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:15px}
+/* SHARED DASHBOARD HEADER */
+.site-header{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:15px;box-shadow:0 4px 14px #075b4520}
 .brand{max-width:1050px;margin:auto;display:flex;align-items:center;gap:12px}
 .brand-logo{width:58px;height:58px;object-fit:contain;background:white;border-radius:15px;padding:4px;flex-shrink:0}
 .brand h1{font-size:26px;margin:0}
 .brand p{margin:0;color:#e2fff0}
-
 .brand-menu-wrap{position:relative;flex-shrink:0}
 .brand-menu-btn{
- width:42px;height:42px;border:0;border-radius:12px;
- background:#ffffff20;color:white;font-size:19px;
- font-weight:800;letter-spacing:2px;
+ width:44px;height:44px;border:1px solid #ffffff45;border-radius:13px;
+ background:#ffffff20;color:white;font-size:0;font-weight:800;
  display:flex;align-items:center;justify-content:center;
+}
+.brand-menu-btn::before{
+ content:"";
+ width:5px;height:5px;border-radius:50%;
+ background:white;
+ box-shadow:-10px 0 0 white,10px 0 0 white;
 }
 .brand-menu-btn:active{background:#ffffff40}
 .brand-dropdown{
- position:absolute;top:50px;left:0;z-index:1000;
+ position:absolute;top:52px;left:0;z-index:1000;
  min-width:190px;background:white;color:#234438;
  border-radius:13px;padding:8px;
  box-shadow:0 8px 25px #123d2930;
@@ -79,6 +83,7 @@ button{cursor:pointer}
 }
 .brand-dropdown button:hover{background:#edf7ef}
 
+/* MAIN LAYOUT */
 .container{width:min(1050px,94%);margin:22px auto 40px}
 .dashboard-header{display:flex;justify-content:space-between;align-items:center;background:white;padding:18px;border-radius:17px;box-shadow:0 4px 16px #123d2910}
 .dashboard-header h2{margin:0;color:#087653}
@@ -92,12 +97,15 @@ button{cursor:pointer}
 .member-stat-card strong{display:block;font-size:27px;color:#087653}
 .member-stat-card small{color:#7b8e83}
 
+/* SERVICES */
 .service-section h2{color:#087653}
 .service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .service-card{background:white;border:1px solid #e0eee4;border-radius:16px;padding:17px 10px;text-align:center;color:#234b39;box-shadow:0 4px 14px #173d2910}
 .service-card span{display:block;font-size:29px}
 .service-card strong{display:block}
 .service-card small{display:block;color:#7b8e83;margin-top:5px}
+
+/* CONTENT PANELS */
 .content-panel,.admin-panel{background:white;border-radius:18px;padding:20px;margin-top:18px;box-shadow:0 5px 18px #123d2910}
 .content-panel h2{color:#087653;margin-top:0}
 .content-panel form{max-width:650px}
@@ -109,38 +117,95 @@ button{cursor:pointer}
 .check-label input{width:auto}
 .content-panel hr{border:0;border-top:1px solid #e3eee7;margin:22px 0}
 
-/* ADMIN */
-.admin-heading{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:20px;border-radius:15px}
-.admin-heading h2{margin:0}
-.admin-heading p{margin:4px 0 0}
+/* ADMIN HEADING */
+.admin-heading{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:20px;border-radius:17px;box-shadow:0 5px 16px #075b4525}
+.admin-heading h2{margin:0;font-size:23px}
+.admin-heading p{margin:4px 0 0;color:#e2fff0}
 
+/* LARGE ADMIN COUNTERS */
 .admin-main-stats{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:13px;margin:18px 0;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+ margin:18px 0;
 }
 .admin-main-stat{
- background:linear-gradient(145deg,#075b45,#07966a);
- color:white;text-align:center;padding:22px 10px;
- border-radius:17px;box-shadow:0 5px 16px #075b4525;
+ position:relative;
+ overflow:hidden;
+ min-height:155px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(135deg,#064e3b,#07865d,#10a879);
+ color:#fff;
+ text-align:center;
+ padding:22px 12px;
+ border:1px solid #ffffff30;
+ border-radius:22px;
+ box-shadow:0 9px 24px #075b4530;
 }
-.admin-main-stat span{display:block;font-size:32px}
-.admin-main-stat h3{font-size:16px;margin:5px 0;color:#e5fff0}
-.admin-main-stat strong{display:block;font-size:34px;color:white}
+.admin-main-stat::before{
+ content:"";
+ position:absolute;
+ width:130px;
+ height:130px;
+ border-radius:50%;
+ background:#ffffff12;
+ top:-55px;
+ right:-35px;
+}
+.admin-main-stat::after{
+ content:"";
+ position:absolute;
+ width:90px;
+ height:90px;
+ border-radius:50%;
+ background:#ffffff0d;
+ bottom:-45px;
+ left:-25px;
+}
+.admin-main-stat span{
+ font-size:35px;
+ position:relative;
+ z-index:1;
+}
+.admin-main-stat h3{
+ font-size:16px;
+ margin:5px 0;
+ color:#eafff3;
+ position:relative;
+ z-index:1;
+}
+.admin-main-stat strong{
+ font-size:39px;
+ line-height:1.2;
+ color:#fff;
+ position:relative;
+ z-index:1;
+}
 
+/* OTHER ADMIN COUNTERS */
 .admin-other-stats{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
- gap:10px;margin:14px 0;
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:10px;
+ margin:14px 0;
 }
 .stat-card{text-align:center;padding:15px 8px;background:#f1f8f3;border:1px solid #e0eee4;border-radius:14px}
 .stat-card span{font-size:25px}
 .stat-card h3{font-size:14px;margin:5px 0;color:#537263}
 .stat-card strong{font-size:24px;color:#087653}
+
+/* ADMIN MENU AND CONTENT */
 .admin-menu{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}
 .admin-menu button{border:0;background:#eaf5ed;color:#087653;padding:10px 13px;border-radius:10px;font-weight:600}
 .admin-content{border:1px solid #e5eee7;padding:15px;border-radius:13px;margin-top:12px}
 .admin-content h3{color:#087653}
 .admin-record{border:1px solid #e3eee6;border-radius:12px;padding:13px;margin:9px 0;background:#fbfdfb}
 .admin-record-photo,.profile-photo,.donor-photo{width:72px;height:72px;object-fit:cover;border-radius:50%}
+
+/* FOOTER */
 .site-footer{background:#075b45;color:white;text-align:center;padding:22px 10px}
 .site-footer p{margin:4px}
 
@@ -164,16 +229,18 @@ button{cursor:pointer}
  .brand{gap:9px}
  .brand-logo{width:50px;height:50px}
  .brand h1{font-size:23px}
- .admin-main-stat{padding:18px 7px}
- .admin-main-stat strong{font-size:29px}
+ .admin-main-stat{min-height:140px;padding:18px 8px;border-radius:18px}
+ .admin-main-stat span{font-size:30px}
+ .admin-main-stat h3{font-size:14px}
+ .admin-main-stat strong{font-size:34px}
 }
-
-/* SMALL SCREEN COUNTER */
-@media(max-width:360px){
+@media(max-width:380px){
  .member-stats,.admin-main-stats{gap:8px}
  .member-stat-card{padding:13px 5px}
  .member-stat-card strong{font-size:23px}
- .admin-main-stat h3{font-size:14px}
+ .admin-main-stat{padding:15px 6px}
+ .admin-main-stat h3{font-size:13px}
+ .admin-main-stat strong{font-size:30px}
 }
 </style>
 </head>
@@ -251,7 +318,7 @@ button{cursor:pointer}
   <div class="brand-menu-wrap">
    <button type="button" id="dashboardMenuBtn"
     class="brand-menu-btn" aria-label="মেনু খুলুন"
-    aria-expanded="false">•••</button>
+    aria-expanded="false"></button>
    <div id="dashboardDropdown" class="brand-dropdown" hidden>
     <button type="button" data-menu-action="dashboard">🏠 ড্যাশবোর্ড</button>
     <button type="button" data-menu-action="profile">👤 আমার প্রোফাইল</button>
@@ -382,7 +449,6 @@ button{cursor:pointer}
    <p>মানবিক BD প্রশাসনিক নিয়ন্ত্রণ</p>
   </div>
 
-  <!-- LARGE ADMIN COUNTERS -->
   <div class="admin-main-stats">
    <div class="admin-main-stat">
     <span>👥</span>
@@ -396,7 +462,6 @@ button{cursor:pointer}
    </div>
   </div>
 
-  <!-- OTHER ADMIN COUNTERS -->
   <div class="admin-other-stats">
    <div class="stat-card">
     <span>📋</span>
@@ -415,7 +480,6 @@ button{cursor:pointer}
    </div>
   </div>
 
-  <!-- KEEP OLD ID FOR MAIN.JS COMPATIBILITY -->
   <span id="adminApprovedDonors" hidden>০</span>
 
   <div class="admin-menu">
