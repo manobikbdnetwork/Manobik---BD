@@ -52,7 +52,7 @@ button{cursor:pointer}
 .auth-footer span{color:#ff2525!important;font-size:25px}
 
 /* SHARED DASHBOARD HEADER */
-.site-header{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:12px 14px;box-shadow:0 4px 14px #075b4520}
+.site-header{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:12px 14px;box-shadow:0 4px 14px #075b4520;width:100%}
 .brand{max-width:1050px;margin:auto;display:flex;align-items:center;gap:10px;width:100%}
 .brand-logo{width:52px;height:52px;object-fit:contain;background:white;border-radius:13px;padding:4px;flex-shrink:0}
 .brand h1{font-size:25px;margin:0;line-height:1.25}
@@ -279,42 +279,42 @@ button{cursor:pointer}
  </div>
 </section>
 
-<!-- SHARED DASHBOARD HEADER -->
-<header class="site-header" id="dashboardHeader" hidden>
- <div class="brand">
-
-  <div class="brand-menu-wrap">
-   <button type="button" id="dashboardMenuBtn"
-    class="brand-menu-btn" aria-label="মেনু খুলুন"
-    aria-expanded="false">
-    <span></span>
-    <span></span>
-    <span></span>
-   </button>
-   <div id="dashboardDropdown" class="brand-dropdown" hidden>
-    <button type="button" data-menu-action="dashboard">🏠 ড্যাশবোর্ড</button>
-    <button type="button" data-menu-action="profile">👤 আমার প্রোফাইল</button>
-    <button type="button" data-menu-action="notices">📢 নোটিশ</button>
-    <button type="button" data-menu-action="logout">↪ লগআউট</button>
-   </div>
-  </div>
-
-  <img src="/logo.png" alt="মানবিক BD লোগো" class="brand-logo">
-
-  <div class="brand-title">
-   <h1>মানবিক BD</h1>
-   <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
-  </div>
-
-  <button type="button" id="logoutBtn" class="header-logout-btn">
-   <span>↪</span> লগআউট
-  </button>
-
- </div>
-</header>
-
 <main class="container">
 <section id="dashboardSection" hidden>
+
+ <!-- SHARED DASHBOARD HEADER -->
+ <header class="site-header" id="dashboardHeader">
+  <div class="brand">
+
+   <div class="brand-menu-wrap">
+    <button type="button" id="dashboardMenuBtn"
+     class="brand-menu-btn" aria-label="মেনু খুলুন"
+     aria-expanded="false">
+     <span></span>
+     <span></span>
+     <span></span>
+    </button>
+    <div id="dashboardDropdown" class="brand-dropdown" hidden>
+     <button type="button" data-menu-action="dashboard">🏠 ড্যাশবোর্ড</button>
+     <button type="button" data-menu-action="profile">👤 আমার প্রোফাইল</button>
+     <button type="button" data-menu-action="notices">📢 নোটিশ</button>
+     <button type="button" data-menu-action="logout">↪ লগআউট</button>
+    </div>
+   </div>
+
+   <img src="/logo.png" alt="মানবিক BD লোগো" class="brand-logo">
+
+   <div class="brand-title">
+    <h1>মানবিক BD</h1>
+    <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
+   </div>
+
+   <button type="button" id="logoutBtn" class="header-logout-btn">
+    <span>↪</span> লগআউট
+   </button>
+
+  </div>
+ </header>
 
  <div class="dashboard-header">
   <div>
