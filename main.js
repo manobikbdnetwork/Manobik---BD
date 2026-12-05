@@ -268,9 +268,12 @@ console.log("PROFILE PATH:", profileRef.path);
 console.log("DOCUMENT EXISTS:", snap.exists());
 
   if (!snap.exists()) {
-    throw new Error(
-      "Super Admin তথ্য পাওয়া যায়নি। MANOBIK-BD ডকুমেন্টের ID এবং Authentication UID হুবহু মিলতে হবে।"
-    );
+  throw new Error(
+    "Super Admin Document পাওয়া যায়নি।" +
+    "\nLogin UID: " + user.uid +
+    "\nDocument Path: " + profileRef.path +
+    "\nFirebase Project: " + auth.app.options.projectId
+  );
   }
 
   const profile = snap.data() || {};
