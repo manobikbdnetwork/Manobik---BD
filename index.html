@@ -51,18 +51,40 @@ button{cursor:pointer}
 .auth-footer{flex-shrink:0;text-align:center;color:white;font-weight:700;font-size:19px;padding:22px 10px;background:linear-gradient(170deg,#087d43,#034b2b)}
 .auth-footer span{color:#ff2525!important;font-size:25px}
 
-/* DASHBOARD */
+/* DASHBOARD HEADER */
 .site-header{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:15px}
 .brand{max-width:1050px;margin:auto;display:flex;align-items:center;gap:12px}
-.brand-logo{width:58px;height:58px;object-fit:contain;background:white;border-radius:15px;padding:4px}
+.brand-logo{width:58px;height:58px;object-fit:contain;background:white;border-radius:15px;padding:4px;flex-shrink:0}
 .brand h1{font-size:26px;margin:0}
 .brand p{margin:0;color:#e2fff0}
+
+.brand-menu-wrap{position:relative;flex-shrink:0}
+.brand-menu-btn{
+ width:42px;height:42px;border:0;border-radius:12px;
+ background:#ffffff20;color:white;font-size:19px;
+ font-weight:800;letter-spacing:2px;
+ display:flex;align-items:center;justify-content:center;
+}
+.brand-menu-btn:active{background:#ffffff40}
+.brand-dropdown{
+ position:absolute;top:50px;left:0;z-index:1000;
+ min-width:190px;background:white;color:#234438;
+ border-radius:13px;padding:8px;
+ box-shadow:0 8px 25px #123d2930;
+}
+.brand-dropdown button{
+ width:100%;display:block;text-align:left;
+ border:0;background:white;color:#234438;
+ padding:11px 12px;border-radius:8px;font-weight:600;
+}
+.brand-dropdown button:hover{background:#edf7ef}
+
 .container{width:min(1050px,94%);margin:22px auto 40px}
 .dashboard-header{display:flex;justify-content:space-between;align-items:center;background:white;padding:18px;border-radius:17px;box-shadow:0 4px 16px #123d2910}
 .dashboard-header h2{margin:0;color:#087653}
 .logout-btn{border:0;background:#fff0ef;color:#c83232;padding:10px 15px;border-radius:10px}
 
-/* MEMBER DASHBOARD STATS - NEW */
+/* MEMBER DASHBOARD STATS */
 .member-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 22px}
 .member-stat-card{background:white;border:1px solid #e0eee4;border-radius:16px;padding:17px 9px;text-align:center;box-shadow:0 4px 14px #173d2910}
 .member-stat-card span{display:block;font-size:28px}
@@ -91,7 +113,24 @@ button{cursor:pointer}
 .admin-heading{background:linear-gradient(120deg,#075b45,#07966a);color:white;padding:20px;border-radius:15px}
 .admin-heading h2{margin:0}
 .admin-heading p{margin:4px 0 0}
-.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:17px 0}
+
+.admin-main-stats{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;margin:18px 0;
+}
+.admin-main-stat{
+ background:linear-gradient(145deg,#075b45,#07966a);
+ color:white;text-align:center;padding:22px 10px;
+ border-radius:17px;box-shadow:0 5px 16px #075b4525;
+}
+.admin-main-stat span{display:block;font-size:32px}
+.admin-main-stat h3{font-size:16px;margin:5px 0;color:#e5fff0}
+.admin-main-stat strong{display:block;font-size:34px;color:white}
+
+.admin-other-stats{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:10px;margin:14px 0;
+}
 .stat-card{text-align:center;padding:15px 8px;background:#f1f8f3;border:1px solid #e0eee4;border-radius:14px}
 .stat-card span{font-size:25px}
 .stat-card h3{font-size:14px;margin:5px 0;color:#537263}
@@ -122,6 +161,19 @@ button{cursor:pointer}
  .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dashboard-header{padding:13px}
  .admin-menu{display:grid;grid-template-columns:1fr 1fr}
+ .brand{gap:9px}
+ .brand-logo{width:50px;height:50px}
+ .brand h1{font-size:23px}
+ .admin-main-stat{padding:18px 7px}
+ .admin-main-stat strong{font-size:29px}
+}
+
+/* SMALL SCREEN COUNTER */
+@media(max-width:360px){
+ .member-stats,.admin-main-stats{gap:8px}
+ .member-stat-card{padding:13px 5px}
+ .member-stat-card strong{font-size:23px}
+ .admin-main-stat h3{font-size:14px}
 }
 </style>
 </head>
@@ -193,10 +245,21 @@ button{cursor:pointer}
  </div>
 </section>
 
-<!-- DASHBOARD HEADER -->
+<!-- SHARED DASHBOARD HEADER -->
 <header class="site-header" id="dashboardHeader" hidden>
  <div class="brand">
-  <img src="/logo.png" alt="লোগো" class="brand-logo">
+  <div class="brand-menu-wrap">
+   <button type="button" id="dashboardMenuBtn"
+    class="brand-menu-btn" aria-label="মেনু খুলুন"
+    aria-expanded="false">•••</button>
+   <div id="dashboardDropdown" class="brand-dropdown" hidden>
+    <button type="button" data-menu-action="dashboard">🏠 ড্যাশবোর্ড</button>
+    <button type="button" data-menu-action="profile">👤 আমার প্রোফাইল</button>
+    <button type="button" data-menu-action="notices">📢 নোটিশ</button>
+    <button type="button" data-menu-action="logout">↪ লগআউট</button>
+   </div>
+  </div>
+  <img src="/logo.png" alt="মানবিক BD লোগো" class="brand-logo">
   <div>
    <h1>মানবিক BD</h1>
    <p>মানবতায় ঐক্য, সেবায় অঙ্গীকার</p>
@@ -313,15 +376,48 @@ button{cursor:pointer}
 
  <!-- SUPER ADMIN -->
  <section id="adminSection" class="admin-panel" hidden>
-  <div class="admin-heading"><h2>Super Admin Dashboard</h2><p>মানবিক BD প্রশাসনিক নিয়ন্ত্রণ</p></div>
-  <div class="admin-stats">
-   <div class="stat-card"><span>👥</span><h3>মোট সদস্য</h3><strong id="adminTotalMembers">০</strong></div>
-   <div class="stat-card"><span>🩸</span><h3>রক্তদাতা</h3><strong id="adminTotalDonors">০</strong></div>
-   <div class="stat-card"><span>📋</span><h3>অপেক্ষমাণ আবেদন</h3><strong id="adminPendingApplications">০</strong></div>
-   <div class="stat-card"><span>❤️</span><h3>সহায়তার আবেদন</h3><strong id="adminTotalHelp">০</strong></div>
-   <div class="stat-card"><span>🏢</span><h3>সংগঠন</h3><strong id="adminTotalOrganizations">০</strong></div>
-   <div class="stat-card"><span>✅</span><h3>অনুমোদিত রক্তদাতা</h3><strong id="adminApprovedDonors">০</strong></div>
+
+  <div class="admin-heading">
+   <h2>Super Admin Dashboard</h2>
+   <p>মানবিক BD প্রশাসনিক নিয়ন্ত্রণ</p>
   </div>
+
+  <!-- LARGE ADMIN COUNTERS -->
+  <div class="admin-main-stats">
+   <div class="admin-main-stat">
+    <span>👥</span>
+    <h3>মোট সদস্য</h3>
+    <strong id="adminTotalMembers">০</strong>
+   </div>
+   <div class="admin-main-stat">
+    <span>🩸</span>
+    <h3>মোট রক্তদাতা</h3>
+    <strong id="adminTotalDonors">০</strong>
+   </div>
+  </div>
+
+  <!-- OTHER ADMIN COUNTERS -->
+  <div class="admin-other-stats">
+   <div class="stat-card">
+    <span>📋</span>
+    <h3>অপেক্ষমাণ আবেদন</h3>
+    <strong id="adminPendingApplications">০</strong>
+   </div>
+   <div class="stat-card">
+    <span>❤️</span>
+    <h3>সহায়তার আবেদন</h3>
+    <strong id="adminTotalHelp">০</strong>
+   </div>
+   <div class="stat-card">
+    <span>🏢</span>
+    <h3>সংগঠন</h3>
+    <strong id="adminTotalOrganizations">০</strong>
+   </div>
+  </div>
+
+  <!-- KEEP OLD ID FOR MAIN.JS COMPATIBILITY -->
+  <span id="adminApprovedDonors" hidden>০</span>
+
   <div class="admin-menu">
    <button type="button" data-admin-page="adminOverview">সারসংক্ষেপ</button>
    <button type="button" data-admin-page="adminMembers">সদস্য</button>
@@ -331,21 +427,49 @@ button{cursor:pointer}
    <button type="button" data-admin-page="adminMemberships">সদস্য আবেদন</button>
    <button type="button" data-admin-page="adminNotices">নোটিশ</button>
   </div>
-  <div id="adminOverview" class="admin-content"><h3>প্রশাসনিক সারসংক্ষেপ</h3><div id="adminOverviewDetails">তথ্য লোড হচ্ছে...</div></div>
-  <div id="adminMembers" class="admin-content" hidden><h3>সদস্য ব্যবস্থাপনা</h3><div id="adminMemberList">সদস্যদের তথ্য লোড হচ্ছে...</div></div>
-  <div id="adminDonors" class="admin-content" hidden><h3>রক্তদাতা ব্যবস্থাপনা</h3><div id="adminDonorList">রক্তদাতাদের তথ্য লোড হচ্ছে...</div></div>
-  <div id="adminHelp" class="admin-content" hidden><h3>মানবিক সহায়তার আবেদন</h3><div id="adminHelpList">আবেদন লোড হচ্ছে...</div></div>
-  <div id="adminOrganizations" class="admin-content" hidden><h3>সংগঠন ব্যবস্থাপনা</h3><div id="adminOrganizationList">সংগঠনের তথ্য লোড হচ্ছে...</div></div>
-  <div id="adminMemberships" class="admin-content" hidden><h3>সদস্য হওয়ার আবেদন</h3><div id="adminMembershipList">আবেদন লোড হচ্ছে...</div></div>
+
+  <div id="adminOverview" class="admin-content">
+   <h3>প্রশাসনিক সারসংক্ষেপ</h3>
+   <div id="adminOverviewDetails">তথ্য লোড হচ্ছে...</div>
+  </div>
+
+  <div id="adminMembers" class="admin-content" hidden>
+   <h3>সদস্য ব্যবস্থাপনা</h3>
+   <div id="adminMemberList">সদস্যদের তথ্য লোড হচ্ছে...</div>
+  </div>
+
+  <div id="adminDonors" class="admin-content" hidden>
+   <h3>রক্তদাতা ব্যবস্থাপনা</h3>
+   <div id="adminDonorList">রক্তদাতাদের তথ্য লোড হচ্ছে...</div>
+  </div>
+
+  <div id="adminHelp" class="admin-content" hidden>
+   <h3>মানবিক সহায়তার আবেদন</h3>
+   <div id="adminHelpList">আবেদন লোড হচ্ছে...</div>
+  </div>
+
+  <div id="adminOrganizations" class="admin-content" hidden>
+   <h3>সংগঠন ব্যবস্থাপনা</h3>
+   <div id="adminOrganizationList">সংগঠনের তথ্য লোড হচ্ছে...</div>
+  </div>
+
+  <div id="adminMemberships" class="admin-content" hidden>
+   <h3>সদস্য হওয়ার আবেদন</h3>
+   <div id="adminMembershipList">আবেদন লোড হচ্ছে...</div>
+  </div>
+
   <div id="adminNotices" class="admin-content" hidden>
    <h3>নতুন নোটিশ প্রকাশ</h3>
    <form id="noticeForm">
-    <label for="noticeTitle">নোটিশের শিরোনাম</label><input id="noticeTitle" required>
-    <label for="noticeMessage">নোটিশের বিস্তারিত</label><textarea id="noticeMessage" required></textarea>
+    <label for="noticeTitle">নোটিশের শিরোনাম</label>
+    <input id="noticeTitle" required>
+    <label for="noticeMessage">নোটিশের বিস্তারিত</label>
+    <textarea id="noticeMessage" required></textarea>
     <button type="submit" class="primary-btn">নোটিশ প্রকাশ করুন</button>
    </form>
    <div id="adminNoticeList"></div>
   </div>
+
  </section>
 
  <button type="button" id="backToDashboard" class="text-btn" hidden>← ড্যাশবোর্ডে ফিরে যান</button>
