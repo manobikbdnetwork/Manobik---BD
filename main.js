@@ -1,4 +1,5 @@
 
+
 import { auth, db } from "./firebase.js";
 
 import {
@@ -6,12 +7,24 @@ import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
   signOut
-} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+} from "firebase/auth";
 
 import {
-  doc, setDoc, getDoc, getDocFromServer, getDocs, updateDoc, deleteDoc,
-  collection, query, where, addDoc, serverTimestamp, runTransaction
-} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+  doc,
+  setDoc,
+  getDoc,
+  getDocFromServer,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  addDoc,
+  serverTimestamp,
+  runTransaction
+} from "firebase/firestore";
+
 
 // ========================================
 // CONFIG
