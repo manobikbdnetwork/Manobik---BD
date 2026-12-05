@@ -266,20 +266,26 @@ console.log("DATABASE ID:", db._databaseId);
   }
 
   // Firestore document ID must be the exact Firebase Authentication UID.
-  const profileRef = doc(db, "MANOBIK-BD", user.uid);
-  const snap = await getDocFromServer(profileRef);
-  console.log("LOGIN UID:", user.uid);
-console.log("PROFILE PATH:", profileRef.path);
-console.log("DOCUMENT EXISTS:", snap.exists());
+  
 
-  if (!snap.exists()) {
+const profileRef = doc(db, "MANOBIK-BD", user.uid);
+const snap = await getDocFromServer(profileRef);
+
+const listSnap = await getDocs(collection(db, "MANOBIK-BD"));
+const documentIds = listSnap.docs.map(d => d.id).join(", ");
+
+if (!snap.exists()) {
   throw new Error(
-    "Super Admin Document পাওয়া যায়নি।" +
-    "\nLogin UID: " + user.uid +
-    "\nDocument Path: " + profileRef.path +
-    "\nFirebase Project: " + auth.app.options.projectId
+    "ডকুমেন্ট পাওয়া যায়নি।" +
+    "\nUID: " + user.uid +
+    "\nProject: " + db.app.options.projectId +
+    "\nDatabase: " + db._databaseId.database +
+    "\nCollection Count: " + listSnap.size +
+    "\nAvailable IDs: " + (documentIds || "কোনো ডকুমেন্ট নেই")
   );
-  }
+}
+  
+  
 
   const profile = snap.data() || {};
   const profileEmail = (profile.email || "").trim().toLowerCase();
